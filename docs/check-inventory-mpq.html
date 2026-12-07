@@ -102,7 +102,7 @@
         <h1>Check Inventory + MPQ 圆整逻辑设计文档</h1>
         <div class="subtitle">SDS Walk-in Repair — 备件库存校验与最小包装量处理方案</div>
         <div class="meta">
-            <span>📋 版本: V1.2</span>
+            <span>📋 版本: V1.3</span>
             <span>📅 日期: 2026-12-07</span>
             <span>👤 作者: Kevin Li</span>
             <span>🏢 模块: SDS / Spare Parts</span>
@@ -164,8 +164,8 @@
         <h2>3. MPQ 数据来源</h2>
         <table>
             <tr><th>数据</th><th>来源表</th><th>字段</th></tr>
-            <tr><td>原料 MPQ</td><td>Product（Material Master Data）</td><td>MPQ / Minimum Order Quantity</td></tr>
-            <tr><td>替代料 MPQ</td><td>Product（Material Master Data）</td><td>MPQ / Minimum Order Quantity</td></tr>
+            <tr><td>原料 MPQ</td><td>Product（Material Master Data）</td><td>MPQ（Product 主数据字段）</td></tr>
+            <tr><td>替代料 MPQ</td><td>Product（Material Master Data）</td><td>MPQ（Product 主数据字段）</td></tr>
             <tr><td>替代料列表 + 优先级</td><td>Product & Materials Relationship</td><td>Priority, Spare Part, Alternative Part</td></tr>
         </table>
         <h3>数据获取流程</h3>
@@ -572,6 +572,7 @@ flowchart TD
             <tr><td>V1.0</td><td>2026-12-07</td><td>初始版本，包含 MPQ 圆整逻辑设计</td><td>Kevin Li</td></tr>
             <tr><td>V1.1</td><td>2026-12-07</td><td>流程图改用 Mermaid 标准渲染（菱形判断节点 + 分支标签 + 循环回路）</td><td>Kevin Li</td></tr>
             <tr><td>V1.2</td><td>2026-12-07</td><td>新增第 8 章「库存预占逻辑」：软预占/硬预占定义、L1/L2/到店场景预占流程、预占数据模型、预占释放规则；更新流程图拆分为 3 个子流程</td><td>Kevin Li</td></tr>
+            <tr><td>V1.3</td><td>2026-12-07</td><td>确认 MPQ 字段来源：Product 主数据表上的 MPQ 字段</td><td>Kevin Li</td></tr>
         </table>
     </div>
     <div class="section" id="todo">
