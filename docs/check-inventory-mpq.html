@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Check Inventory + MPQ 圆整逻辑设计文档</title>
+    <style>
+        :root {
+            --primary: #1a73e8;
+            --primary-light: #e8f0fe;
+            --text: #202124;
+            --text-secondary: #5f6368;
+            --border: #dadce0;
+            --bg: #ffffff;
+            --bg-code: #f8f9fa;
+            --success: #0d652d;
+            --success-bg: #e6f4ea;
+            --warning: #7c4d00;
+            --warning-bg: #fef7e0;
+            --danger: #c5221f;
+            --danger-bg: #fce8e6;
+            --info: #1967d2;
+            --info-bg: #e8f0fe;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            color: var(--text);
+            line-height: 1.7;
+            background: #f5f5f5;
+        }
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 40px 24px;
+        }
+        .doc-header {
+            background: linear-gradient(135deg, #1a73e8 0%, #0d47a1 100%);
+            color: white;
+            padding: 48px 40px;
+            border-radius: 12px;
+            margin-bottom: 32px;
+            box-shadow: 0 4px 20px rgba(26,115,232,0.3);
+        }
+        .doc-header h1 { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+        .doc-header .subtitle { font-size: 16px; opacity: 0.9; }
+        .doc-header .meta { margin-top: 20px; display: flex; gap: 24px; font-size: 14px; opacity: 0.85; flex-wrap: wrap; }
+        .doc-header .meta span { display: flex; align-items: center; gap: 6px; }
+        .toc { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 24px 32px; margin-bottom: 32px; }
+        .toc h2 { font-size: 18px; margin-bottom: 16px; color: var(--primary); }
+        .toc ol { padding-left: 24px; columns: 2; column-gap: 32px; }
+        .toc li { margin-bottom: 6px; font-size: 14px; }
+        .toc a { color: var(--primary); text-decoration: none; }
+        .toc a:hover { text-decoration: underline; }
+        .section { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 32px; margin-bottom: 24px; }
+        .section h2 { font-size: 22px; font-weight: 700; color: var(--primary); margin-bottom: 20px; padding-bottom: 12px; border-bottom: 2px solid var(--primary-light); }
+        .section h3 { font-size: 18px; font-weight: 600; margin: 24px 0 12px; color: var(--text); }
+        .section h4 { font-size: 15px; font-weight: 600; margin: 16px 0 8px; color: var(--text-secondary); }
+        .section p { margin-bottom: 12px; font-size: 15px; }
+        table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+        th { background: var(--primary-light); color: var(--primary); font-weight: 600; text-align: left; padding: 10px 12px; border: 1px solid var(--border); white-space: nowrap; }
+        td { padding: 8px 12px; border: 1px solid var(--border); vertical-align: top; }
+        tr:nth-child(even) td { background: #fafafa; }
+        tr:hover td { background: var(--primary-light); }
+        .code-block { background: var(--bg-code); border: 1px solid var(--border); border-radius: 8px; padding: 16px 20px; margin: 12px 0; font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace; font-size: 13px; line-height: 1.6; overflow-x: auto; white-space: pre; }
+        .code-block .comment { color: #6a737d; }
+        .code-block .keyword { color: #d73a49; }
+        .code-block .string { color: #032f62; }
+        .code-block .number { color: #005cc5; }
+        .code-block .function { color: #6f42c1; }
+        .callout { padding: 16px 20px; border-radius: 8px; margin: 16px 0; font-size: 14px; border-left: 4px solid; }
+        .callout.info { background: var(--info-bg); border-color: var(--info); }
+        .callout.warning { background: var(--warning-bg); border-color: #f9ab00; }
+        .callout.success { background: var(--success-bg); border-color: var(--success); }
+        .callout.danger { background: var(--danger-bg); border-color: var(--danger); }
+        .callout-title { font-weight: 700; margin-bottom: 4px; font-size: 14px; }
+        .ui-mockup { border: 2px solid var(--border); border-radius: 8px; overflow: hidden; margin: 16px 0; }
+        .ui-mockup-header { background: #f1f3f4; padding: 8px 16px; font-size: 13px; font-weight: 600; color: var(--text-secondary); border-bottom: 1px solid var(--border); }
+        .ui-mockup table { margin: 0; }
+        .ui-mockup th { background: #f8f9fa; color: var(--text-secondary); font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .ui-mockup td { font-size: 14px; }
+        .flowchart { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 24px; background: var(--bg-code); border-radius: 8px; margin: 16px 0; }
+        .flow-node { background: var(--primary); color: white; padding: 10px 20px; border-radius: 8px; font-size: 13px; font-weight: 600; text-align: center; max-width: 320px; }
+        .flow-node.result { background: var(--success); }
+        .flow-node.error { background: var(--danger); }
+        .flow-arrow { font-size: 20px; color: var(--text-secondary); }
+        .flow-branch-item { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+        .flow-label { font-size: 12px; color: var(--text-secondary); font-weight: 600; }
+        .checklist { list-style: none; padding: 0; }
+        .checklist li { padding: 8px 0; font-size: 14px; display: flex; align-items: flex-start; gap: 8px; }
+        .checklist li::before { content: '\2610'; color: var(--primary); font-weight: bold; }
+        .badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+        .badge-blue { background: var(--info-bg); color: var(--info); }
+        .badge-green { background: var(--success-bg); color: var(--success); }
+        .badge-red { background: var(--danger-bg); color: var(--danger); }
+        .badge-yellow { background: var(--warning-bg); color: var(--warning); }
+        @media (max-width: 768px) { .container { padding: 16px; } .doc-header { padding: 24px; } .doc-header h1 { font-size: 22px; } .section { padding: 20px; } .toc ol { columns: 1; } table { font-size: 12px; } th, td { padding: 6px 8px; } }
+        @media print { body { background: white; } .container { max-width: 100%; } .section { break-inside: avoid; } }
+        .version-table td:first-child { font-weight: 600; }
+        .highlight { background: #fff3cd; padding: 2px 4px; border-radius: 3px; }
+        .formula { background: var(--bg-code); border: 1px solid var(--border); border-radius: 6px; padding: 12px 16px; margin: 12px 0; font-family: 'SF Mono', 'Fira Code', monospace; font-size: 14px; text-align: center; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="doc-header">
+        <h1>Check Inventory + MPQ 圆整逻辑设计文档</h1>
+        <div class="subtitle">SDS Walk-in Repair — 备件库存校验与最小包装量处理方案</div>
+        <div class="meta">
+            <span>📋 版本: V1.0</span>
+            <span>📅 日期: 2026-12-07</span>
+            <span>👤 作者: Kevin Li</span>
+            <span>🏢 模块: SDS / Spare Parts</span>
+        </div>
+    </div>
+    <div class="toc">
+        <h2>目录</h2>
+        <ol>
+            <li><a href="#overview">概述与核心原则</a></li>
+            <li><a href="#trigger">触发时机与角色</a></li>
+            <li><a href="#mpq-source">MPQ 数据来源</a></li>
+            <li><a href="#calculation">核心计算逻辑</a></li>
+            <li><a href="#scenarios">完整场景矩阵</a></li>
+            <li><a href="#ui-display">UI 展示逻辑</a></li>
+            <li><a href="#data-model">Part List 数据存储</a></li>
+            <li><a href="#foc">FOC Order 生成逻辑</a></li>
+            <li><a href="#multi-warehouse">多仓查询与拆单</a></li>
+            <li><a href="#flowchart">流程图</a></li>
+            <li><a href="#version">版本历史</a></li>
+            <li><a href="#todo">待确认事项</a></li>
+        </ol>
+    </div>
+    <div class="section" id="overview">
+        <h2>1. 概述与核心原则</h2>
+        <p>本文档描述 SDS Walk-in Repair 工单中 <strong>Check Inventory</strong> 功能的完整逻辑，包含 MPQ（最小包装量）圆整处理。</p>
+        <div class="callout info">
+            <div class="callout-title">核心原则</div>
+            <ul style="margin-top:8px; padding-left:20px;">
+                <li>原料和替代料都必须按 MPQ 圆整</li>
+                <li>原料库存不足 1 个 MPQ 时不可用（零散库存不参与分配）</li>
+                <li>替代料按优先级依次尝试</li>
+                <li>溢出量是业务必然结果，不限制，不前端显示，只作为后端逻辑存储</li>
+            </ul>
+        </div>
+        <h3>什么是 MPQ 圆整？</h3>
+        <p>MPQ（Minimum Pack Quantity）是最小包装量。备件必须按 MPQ 的整数倍发货。当替代料的 MPQ 与原料不同时，实际发货数量需要向上圆整到 MPQ 的整数倍，产生溢出量（Overship）。</p>
+        <div class="formula">替代料发货数量 = CEIL(剩余需求 ÷ 替代料 MPQ) × 替代料 MPQ</div>
+        <h3>典型场景</h3>
+        <table>
+            <tr><th>原料</th><th>原料 MPQ</th><th>申请量</th><th>替代料</th><th>替代料 MPQ</th><th>计算</th><th>实际发货</th><th>溢出</th></tr>
+            <tr><td>B</td><td>1</td><td>1</td><td>C</td><td>5</td><td>CEIL(1÷5)×5 = 5</td><td>5 个 C</td><td>+4</td></tr>
+            <tr><td>B</td><td>5</td><td>10</td><td>C</td><td>4</td><td>CEIL(10÷4)×4 = 12</td><td>12 个 C</td><td>+2</td></tr>
+            <tr><td>B</td><td>5</td><td>10</td><td>C</td><td>5</td><td>CEIL(10÷5)×5 = 10</td><td>10 个 C</td><td>0</td></tr>
+        </table>
+    </div>
+    <div class="section" id="trigger">
+        <h2>2. 触发时机与角色</h2>
+        <table>
+            <tr><th style="width:160px">项目</th><th>说明</th></tr>
+            <tr><td><strong>触发角色</strong></td><td>Service Manager（服务经理）</td></tr>
+            <tr><td><strong>触发时机</strong></td><td>Warranty Claim Status = Waiting for Approval</td></tr>
+            <tr><td><strong>触发方式</strong></td><td>手动点击 "Check Inventory" 按钮</td></tr>
+            <tr><td><strong>是否必须</strong></td><td><span class="badge badge-red">是</span> 审批前必须执行，否则报错：<code>Please perform inventory check before your approval.</code></td></tr>
+        </table>
+    </div>
+    <div class="section" id="mpq-source">
+        <h2>3. MPQ 数据来源</h2>
+        <table>
+            <tr><th>数据</th><th>来源表</th><th>字段</th></tr>
+            <tr><td>原料 MPQ</td><td>Product（Material Master Data）</td><td>MPQ / Minimum Order Quantity</td></tr>
+            <tr><td>替代料 MPQ</td><td>Product（Material Master Data）</td><td>MPQ / Minimum Order Quantity</td></tr>
+            <tr><td>替代料列表 + 优先级</td><td>Product & Materials Relationship</td><td>Priority, Spare Part, Alternative Part</td></tr>
+        </table>
+        <h3>数据获取流程</h3>
+        <div class="flowchart" style="flex-direction:row; flex-wrap:wrap; justify-content:center;">
+            <div class="flow-node">1. Part List 获取原料 SKU</div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-node">2. Product 表获取原料 MPQ</div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-node">3. P&M Relationship 表<br/>获取替代料 + 优先级</div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-node">4. Product 表获取<br/>替代料 MPQ</div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-node">5. 调用库存接口<br/>查询库存</div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-node result">6. 执行 MPQ 圆整计算</div>
+        </div>
+    </div>
+    <div class="section" id="calculation">
+        <h2>4. 核心计算逻辑</h2>
+        <h3>4.1 原料可用量计算</h3>
+        <div class="formula">原料可用量 = FLOOR(原料库存 ÷ 原料 MPQ) × 原料 MPQ</div>
+        <p>即：原料库存按 MPQ 向下取整，不足 1 个 MPQ 的零散库存不可用。</p>
+        <table>
+            <tr><th>原料库存</th><th>MPQ</th><th>可用量</th><th>说明</th></tr>
+            <tr><td>3</td><td>5</td><td><span class="badge badge-red">0</span></td><td>不足 1 个 MPQ，不可用</td></tr>
+            <tr><td>5</td><td>5</td><td><span class="badge badge-green">5</span></td><td>刚好 1 个 MPQ</td></tr>
+            <tr><td>7</td><td>5</td><td><span class="badge badge-green">5</span></td><td>零散 2 个不可用</td></tr>
+            <tr><td>10</td><td>5</td><td><span class="badge badge-green">10</span></td><td>2 个 MPQ</td></tr>
+            <tr><td>12</td><td>5</td><td><span class="badge badge-green">10</span></td><td>零散 2 个不可用</td></tr>
+        </table>
+        <h3>4.2 替代料数量计算</h3>
+        <div class="formula">剩余需求 = 申请量 − 原料可用量<br>替代料数量 = CEIL(剩余需求 ÷ 替代料 MPQ) × 替代料 MPQ<br>溢出量 = 替代料数量 − 剩余需求</div>
+        <table>
+            <tr><th>申请量</th><th>原料可用</th><th>剩余需求</th><th>替代料 MPQ</th><th>替代料数量</th><th>溢出量</th></tr>
+            <tr><td>10</td><td>0</td><td>10</td><td>4</td><td>CEIL(10÷4)×4 = <strong>12</strong></td><td>+2</td></tr>
+            <tr><td>10</td><td>5</td><td>5</td><td>4</td><td>CEIL(5÷4)×4 = <strong>8</strong></td><td>+3</td></tr>
+            <tr><td>1</td><td>0</td><td>1</td><td>5</td><td>CEIL(1÷5)×5 = <strong>5</strong></td><td>+4</td></tr>
+            <tr><td>10</td><td>0</td><td>10</td><td>5</td><td>CEIL(10÷5)×5 = <strong>10</strong></td><td>0</td></tr>
+        </table>
+        <h3>4.3 完整计算流程（伪代码）</h3>
+        <div class="code-block"><span class="keyword">def</span> <span class="function">calculate_fulfillment</span>(requested_part, requested_qty, stock_map, substitute_rules, mpq_map):
+    <span class="comment"># 1. 计算原料可用量（按 MPQ 向下圆整）</span>
+    original_mpq = mpq_map[requested_part]
+    original_stock = stock_map.get(requested_part, <span class="number">0</span>)
+    original_available = (original_stock // original_mpq) * original_mpq
+
+    plan = []
+
+    <span class="comment"># 2. 原料充足 → 全原料</span>
+    <span class="keyword">if</span> original_available >= requested_qty:
+        plan.append({<span class="string">"part"</span>: requested_part, <span class="string">"qty"</span>: requested_qty,
+                     <span class="string">"type"</span>: <span class="string">"original"</span>, <span class="string">"overship_qty"</span>: <span class="number">0</span>})
+        <span class="keyword">return</span> plan
+
+    <span class="comment"># 3. 原料部分满足</span>
+    remaining = requested_qty
+    <span class="keyword">if</span> original_available > <span class="number">0</span>:
+        plan.append({<span class="string">"part"</span>: requested_part, <span class="string">"qty"</span>: original_available,
+                     <span class="string">"type"</span>: <span class="string">"original_partial"</span>, <span class="string">"overship_qty"</span>: <span class="number">0</span>})
+        remaining -= original_available
+
+    <span class="comment"># 4. 剩余需求走替代料（按优先级依次尝试）</span>
+    <span class="keyword">for</span> sub_part, priority <span class="keyword">in</span> substitute_rules.get(requested_part, []):
+        <span class="keyword">if</span> remaining <= <span class="number">0</span>: <span class="keyword">break</span>
+        sub_mpq = mpq_map[sub_part]
+        sub_stock = stock_map.get(sub_part, <span class="number">0</span>)
+        sub_qty = math.ceil(remaining / sub_mpq) * sub_mpq
+
+        <span class="keyword">if</span> sub_stock >= sub_qty:
+            plan.append({<span class="string">"part"</span>: sub_part, <span class="string">"qty"</span>: sub_qty,
+                         <span class="string">"type"</span>: <span class="string">"substitute_full"</span>,
+                         <span class="string">"priority"</span>: priority,
+                         <span class="string">"overship_qty"</span>: sub_qty - remaining})
+            remaining = <span class="number">0</span>
+            <span class="keyword">break</span>
+
+    <span class="comment"># 5. 仍有剩余 → 缺料</span>
+    <span class="keyword">if</span> remaining > <span class="number">0</span>:
+        plan.append({<span class="string">"part"</span>: <span class="keyword">None</span>, <span class="string">"qty"</span>: remaining,
+                     <span class="string">"type"</span>: <span class="string">"shortage"</span>, <span class="string">"overship_qty"</span>: <span class="number">0</span>})
+
+    <span class="keyword">return</span> plan</div>
+    </div>
+    <div class="section" id="scenarios">
+        <h2>5. 完整场景矩阵</h2>
+        <h3>5.1 场景 A：替代料 MPQ &lt; 原料 MPQ</h3>
+        <div class="callout info"><div class="callout-title">特征</div>替代料包装更小，向上圆整后溢出量较小。</div>
+        <table>
+            <tr><th>子场景</th><th>原料 MPQ</th><th>替代料 MPQ</th><th>原料库存</th><th>申请量</th><th>原料可用</th><th>剩余</th><th>替代料圆整</th><th>替代料库存</th><th>结果</th><th>溢出</th></tr>
+            <tr><td><strong>A1</strong></td><td>5</td><td>4</td><td>15</td><td>10</td><td>15</td><td>0</td><td>-</td><td>-</td><td><span class="badge badge-green">全原料</span></td><td>0</td></tr>
+            <tr><td><strong>A2</strong></td><td>5</td><td>4</td><td>7</td><td>10</td><td>5</td><td>5</td><td>8</td><td>10</td><td><span class="badge badge-yellow">混合</span></td><td>3</td></tr>
+            <tr><td><strong>A3</strong></td><td>5</td><td>4</td><td>3</td><td>10</td><td>0</td><td>10</td><td>12</td><td>20</td><td><span class="badge badge-blue">全替代</span></td><td>2</td></tr>
+        </table>
+        <h3>5.2 场景 B：替代料 MPQ = 原料 MPQ</h3>
+        <div class="callout success"><div class="callout-title">特征</div>包装相同，无溢出（理想场景）。</div>
+        <table>
+            <tr><th>子场景</th><th>原料 MPQ</th><th>替代料 MPQ</th><th>原料库存</th><th>申请量</th><th>原料可用</th><th>剩余</th><th>替代料圆整</th><th>替代料库存</th><th>结果</th><th>溢出</th></tr>
+            <tr><td><strong>B1</strong></td><td>5</td><td>5</td><td>15</td><td>10</td><td>15</td><td>0</td><td>-</td><td>-</td><td><span class="badge badge-green">全原料</span></td><td>0</td></tr>
+            <tr><td><strong>B2</strong></td><td>5</td><td>5</td><td>7</td><td>10</td><td>5</td><td>5</td><td>5</td><td>10</td><td><span class="badge badge-yellow">混合</span></td><td>0</td></tr>
+            <tr><td><strong>B3</strong></td><td>5</td><td>5</td><td>3</td><td>10</td><td>0</td><td>10</td><td>10</td><td>15</td><td><span class="badge badge-blue">全替代</span></td><td>0</td></tr>
+        </table>
+        <h3>5.3 场景 C：替代料 MPQ &gt; 原料 MPQ</h3>
+        <div class="callout warning"><div class="callout-title">特征</div>替代料包装更大，强制多发，溢出量可能较大（MPQ 最大值 10）。</div>
+        <table>
+            <tr><th>子场景</th><th>原料 MPQ</th><th>替代料 MPQ</th><th>原料库存</th><th>申请量</th><th>原料可用</th><th>剩余</th><th>替代料圆整</th><th>替代料库存</th><th>结果</th><th>溢出</th></tr>
+            <tr><td><strong>C1</strong></td><td>1</td><td>5</td><td>5</td><td>1</td><td>5</td><td>0</td><td>-</td><td>-</td><td><span class="badge badge-green">全原料</span></td><td>0</td></tr>
+            <tr><td><strong>C2</strong></td><td>1</td><td>5</td><td>2</td><td>3</td><td>2</td><td>1</td><td>5</td><td>10</td><td><span class="badge badge-yellow">混合</span></td><td>4</td></tr>
+            <tr><td><strong>C3</strong></td><td>1</td><td>5</td><td>0</td><td>1</td><td>0</td><td>1</td><td>5</td><td>20</td><td><span class="badge badge-blue">全替代</span></td><td>4</td></tr>
+        </table>
+        <h3>5.4 多替代料场景</h3>
+        <div class="callout info"><div class="callout-title">规则</div>按优先级依次尝试，第一个满足的替代料即被选中，不比较溢出量大小。</div>
+        <table>
+            <tr><th>步骤</th><th>替代料</th><th>MPQ</th><th>优先级</th><th>库存</th><th>圆整数量</th><th>判断</th><th>结果</th></tr>
+            <tr><td>1</td><td>C1</td><td>4</td><td>2</td><td>8</td><td>CEIL(10÷4)×4=12</td><td>8 &lt; 12 ❌</td><td>跳过</td></tr>
+            <tr><td>2</td><td>C2</td><td>3</td><td>3</td><td>15</td><td>CEIL(10÷3)×3=12</td><td>15 ≥ 12 ✅</td><td><strong>选中 C2，发 12 个</strong></td></tr>
+        </table>
+    </div>
+    <div class="section" id="ui-display">
+        <h2>6. UI 展示逻辑</h2>
+        <div class="callout warning"><div class="callout-title">关键规则</div>前端只显示 <strong>Request Qty</strong>，不显示 Actual Qty 和 Overship Qty。溢出量仅作为后端逻辑存储。</div>
+        <h3>场景 A：原料 In Stock</h3>
+        <div class="ui-mockup"><div class="ui-mockup-header">Inventory Check Result</div><table><tr><th>Material</th><th>Request Qty</th><th>Status</th><th>Location</th></tr><tr><td>B (原料)</td><td>10</td><td><span class="badge badge-green">In Stock</span></td><td>DE01</td></tr></table></div>
+        <p style="font-size:13px; color:var(--text-secondary);">不显示替代料</p>
+        <h3>场景 B：原料不足，替代料满足</h3>
+        <div class="ui-mockup"><div class="ui-mockup-header">Inventory Check Result</div><table><tr><th>Material</th><th>Request Qty</th><th>Status</th><th>Location</th></tr><tr><td>B (原料)</td><td>10</td><td><span class="badge badge-red">Out of Stock</span></td><td>-</td></tr><tr><td>C (替代)</td><td>10</td><td><span class="badge badge-green">In Stock</span></td><td>DE01</td></tr></table></div>
+        <p style="font-size:13px; color:var(--text-secondary);">前端显示 Request Qty = 10 | 后端存储 Actual Qty = 12, Overship Qty = 2</p>
+        <h3>场景 C：原料部分满足 + 替代料补足</h3>
+        <div class="ui-mockup"><div class="ui-mockup-header">Inventory Check Result</div><table><tr><th>Material</th><th>Request Qty</th><th>Status</th><th>Location</th></tr><tr><td>B (原料)</td><td>10</td><td><span class="badge badge-green">In Stock</span></td><td>DE01</td></tr><tr><td>C (替代)</td><td>5</td><td><span class="badge badge-green">In Stock</span></td><td>DE01</td></tr></table></div>
+        <p style="font-size:13px; color:var(--text-secondary);">前端显示：原料 10，替代料 5 | 后端存储：原料 Actual=5, 替代料 Actual=8, Overship=3</p>
+        <h3>场景 D：全部 Out of Stock</h3>
+        <div class="ui-mockup"><div class="ui-mockup-header">Inventory Check Result</div><table><tr><th>Material</th><th>Request Qty</th><th>Status</th><th>Location</th></tr><tr><td>B (原料)</td><td>10</td><td><span class="badge badge-red">Out of Stock</span></td><td>-</td></tr></table></div>
+        <p style="font-size:13px; color:var(--text-secondary);">不显示替代料</p>
+    </div>
+    <div class="section" id="data-model">
+        <h2>7. Part List 数据存储（后端）</h2>
+        <h3>7.1 Part List Entity 字段</h3>
+        <table>
+            <tr><th>字段名</th><th>数据类型</th><th>说明</th><th>前端显示</th></tr>
+            <tr><td>Material Number</td><td>String</td><td>物料号</td><td><span class="badge badge-green">✅</span></td></tr>
+            <tr><td>Request Qty</td><td>Number</td><td>申请数量</td><td><span class="badge badge-green">✅</span></td></tr>
+            <tr><td>Actual Qty</td><td>Number</td><td>实际发货数量（圆整后）</td><td><span class="badge badge-red">❌ 后端存储</span></td></tr>
+            <tr><td>Overship Qty</td><td>Number</td><td>溢出量</td><td><span class="badge badge-red">❌ 后端存储</span></td></tr>
+            <tr><td>MPQ Applied</td><td>Number</td><td>应用的 MPQ 值</td><td><span class="badge badge-red">❌ 后端存储</span></td></tr>
+            <tr><td>Is Substitute</td><td>Boolean</td><td>是否为替代料</td><td><span class="badge badge-red">❌ 后端存储</span></td></tr>
+            <tr><td>Status</td><td>OptionSet</td><td>In / Out / Pending / Cancel</td><td><span class="badge badge-green">✅</span></td></tr>
+            <tr><td>Location</td><td>String</td><td>仓库位置</td><td><span class="badge badge-green">✅</span></td></tr>
+            <tr><td>Plant</td><td>String</td><td>工厂代码</td><td><span class="badge badge-green">✅</span></td></tr>
+        </table>
+        <h3>7.2 Accept 按钮逻辑</h3>
+        <table>
+            <tr><th>场景</th><th>操作</th></tr>
+            <tr><td><strong>A: 原料 In Stock</strong></td><td>保持当前 Part List<br/>Actual Qty = Request Qty（10）<br/>Overship Qty = 0</td></tr>
+            <tr><td><strong>B: 原料 Out, 替代料 In</strong></td><td>原料 Part Status = Cancel<br/>新增替代料到 Part List<br/>Request Qty = 10（前端）<br/>Actual Qty = 12（后端）<br/>Overship Qty = 2（后端）</td></tr>
+            <tr><td><strong>C: 原料部分 + 替代料</strong></td><td>原料 Actual Qty = 5（后端）<br/>新增替代料到 Part List<br/>Request Qty = 5（前端）<br/>Actual Qty = 8（后端）<br/>Overship Qty = 3（后端）</td></tr>
+            <tr><td><strong>D: 全部 Out of Stock</strong></td><td>不做任何变更</td></tr>
+        </table>
+    </div>
+    <div class="section" id="foc">
+        <h2>8. FOC Order 生成逻辑</h2>
+        <h3>8.1 FOC Order Entity 字段</h3>
+        <table>
+            <tr><th>字段名</th><th>数据来源</th><th>说明</th></tr>
+            <tr><td>Material Number</td><td>Part List</td><td>物料号</td></tr>
+            <tr><td>Quantity</td><td>Part List.Actual Qty</td><td><span class="highlight">实际发货数量（圆整后）</span></td></tr>
+            <tr><td>Original Request Qty</td><td>Part List.Request Qty</td><td>原始申请数量</td></tr>
+            <tr><td>Overship Qty</td><td>Part List.Overship Qty</td><td>溢出量</td></tr>
+            <tr><td>Unit Price</td><td>Price List</td><td>单价</td></tr>
+            <tr><td>Total Amount</td><td>Actual Qty × Unit Price</td><td>总金额（按实际发货量计算）</td></tr>
+            <tr><td>Plant</td><td>Part List.Plant</td><td>工厂代码</td></tr>
+            <tr><td>Location</td><td>Part List.Location</td><td>仓库位置</td></tr>
+        </table>
+        <div class="callout danger">
+            <div class="callout-title">关键规则</div>
+            <ul style="margin-top:8px; padding-left:20px;">
+                <li>FOC Order 的 <strong>Quantity 使用 Actual Qty（圆整后）</strong>，不是 Request Qty</li>
+                <li>FOC Order 金额按实际发货量计算（含溢出量）</li>
+                <li>单仓优先：优先选择一个 Plant + Location 满足全部需求</li>
+                <li>多仓拆单：审批通过后按仓库拆分 FOC Order，每个 Plant + Location 生成一个 FOC Order，使用相同 Batch ID</li>
+            </ul>
+        </div>
+    </div>
+    <div class="section" id="multi-warehouse">
+        <h2>9. 多仓查询与拆单逻辑</h2>
+        <h3>9.1 多仓查询规则</h3>
+        <ul style="padding-left:20px; margin-bottom:16px;">
+            <li>请求的 Plant + Location 包含 Account 中维护的所有仓库</li>
+            <li>如果非荷兰仓，<strong>需要同时请求荷兰仓（NL12 + NL3S）库存</strong></li>
+            <li>eScooter FR 经销商：只查 NL Plant + Location</li>
+            <li>按 Priority 升序依次查询，当前 Location 完全满足时停止查询低优先级 Location</li>
+        </ul>
+        <h3>9.2 多仓拆单规则</h3>
+        <table>
+            <tr><th>场景</th><th>FOC Order 数量</th><th>Batch ID</th><th>说明</th></tr>
+            <tr><td>单仓满足</td><td>1 个</td><td>1 个</td><td>一个 Plant + Location 满足全部需求</td></tr>
+            <tr><td>多仓满足</td><td>N 个</td><td>1 个（共享）</td><td>每个 Plant + Location 生成一个 FOC Order</td></tr>
+            <tr><td>某料 Out of Stock</td><td>-</td><td>-</td><td>发给 Yusen（DE04 + C001）</td></tr>
+        </table>
+        <p>同一 Work Order 有多料时，<strong>只拆单不拆料</strong>。</p>
+    </div>
+    <div class="section" id="flowchart">
+        <h2>10. 流程图</h2>
+        <div style="overflow-x:auto;">
+            <div class="flowchart" style="align-items:flex-start; flex-direction:column;">
+                <div class="flow-node">服务经理点击 Check Inventory</div>
+                <div class="flow-arrow">↓</div>
+                <div class="flow-node">获取 Pending Part List</div>
+                <div class="flow-arrow">↓</div>
+                <div class="flow-node">从 Product 表获取原料 MPQ<br/>从 P&M Relationship 获取替代料 + 优先级<br/>从 Product 表获取替代料 MPQ</div>
+                <div class="flow-arrow">↓</div>
+                <div class="flow-node">调用库存接口<br/>查询原料 + 替代料库存</div>
+                <div class="flow-arrow">↓</div>
+                <div class="flow-node">计算原料可用量 = 库存 // MPQ × MPQ</div>
+                <div class="flow-arrow">↓</div>
+                <div style="display:flex; gap:24px; align-items:flex-start;">
+                    <div class="flow-branch-item">
+                        <div class="flow-label">原料可用 ≥ 申请量</div>
+                        <div class="flow-node result">仅显示原料<br/>Status = In Stock</div>
+                    </div>
+                    <div class="flow-branch-item">
+                        <div class="flow-label">原料可用 &lt; 申请量</div>
+                        <div class="flow-node" style="background:#f9ab00; color:#202124;">剩余需求 = 申请量 − 原料可用量<br/>遍历替代料（按优先级）<br/>圆整数量 = CEIL(剩余/MPQ)×MPQ</div>
+                        <div style="display:flex; gap:16px; margin-top:8px;">
+                            <div class="flow-branch-item">
+                                <div class="flow-label">库存 ≥ 圆整数量</div>
+                                <div class="flow-node result">显示替代料<br/>Status = In Stock<br/>后端存储 Actual/Overship</div>
+                            </div>
+                            <div class="flow-branch-item">
+                                <div class="flow-label">库存 &lt; 圆整数量</div>
+                                <div class="flow-node error">显示原料 Out of Stock</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="flow-arrow" style="margin-top:16px;">↓ 服务经理点击 Accept</div>
+                <div class="flow-node" style="background:#6f42c1;">更新 Part List<br/>前端: Request Qty<br/>后端: Actual Qty / Overship Qty</div>
+                <div class="flow-arrow">↓</div>
+                <div class="flow-node" style="background:#0d652d;">审批通过 → 生成 FOC Order<br/>Quantity = Actual Qty（圆整后）</div>
+            </div>
+        </div>
+    </div>
+    <div class="section" id="version">
+        <h2>11. 版本历史</h2>
+        <table class="version-table">
+            <tr><th>版本</th><th>日期</th><th>修改内容</th><th>修改人</th></tr>
+            <tr><td>V1.0</td><td>2026-12-07</td><td>初始版本，包含 MPQ 圆整逻辑设计</td><td>Kevin Li</td></tr>
+        </table>
+    </div>
+    <div class="section" id="todo">
+        <h2>12. 待确认事项</h2>
+        <ul class="checklist">
+            <li>MPQ 字段在 Product 表中的具体字段名（需确认 D365 字段 Schema Name）</li>
+            <li>FOC Order 金额计算规则：按申请量（Request Qty）还是实际发货量（Actual Qty）计费</li>
+            <li>多仓场景下，溢出量的分摊规则（如果多仓发货，溢出量归属哪个仓的 FOC Order）</li>
+        </ul>
+    </div>
+    <div style="text-align:center; padding:24px; color:var(--text-secondary); font-size:13px;">
+        <p>SDS Walk-in Repair — Check Inventory + MPQ 圆整逻辑设计文档</p>
+        <p>Confidential — Ninebot / Segway Internal Use Only</p>
+    </div>
+</div>
+</body>
+</html>
