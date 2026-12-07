@@ -102,7 +102,7 @@
         <h1>Check Inventory + MPQ 圆整逻辑设计文档</h1>
         <div class="subtitle">SDS Walk-in Repair — 备件库存校验与最小包装量处理方案</div>
         <div class="meta">
-            <span>📋 版本: V1.0</span>
+            <span>📋 版本: V1.2</span>
             <span>📅 日期: 2026-12-07</span>
             <span>👤 作者: Kevin Li</span>
             <span>🏢 模块: SDS / Spare Parts</span>
@@ -118,6 +118,7 @@
             <li><a href="#scenarios">完整场景矩阵</a></li>
             <li><a href="#ui-display">UI 展示逻辑</a></li>
             <li><a href="#data-model">Part List 数据存储</a></li>
+            <li><a href="#reservation">库存预占逻辑</a></li>
             <li><a href="#foc">FOC Order 生成逻辑</a></li>
             <li><a href="#multi-warehouse">多仓查询与拆单</a></li>
             <li><a href="#flowchart">流程图</a></li>
@@ -127,7 +128,7 @@
     </div>
     <div class="section" id="overview">
         <h2>1. 概述与核心原则</h2>
-        <p>本文档描述 SDS Walk-in Repair 工单中 <strong>Check Inventory</strong> 功能的完整逻辑，包含 MPQ（最小包装量）圆整处理。</p>
+        <p>本文档描述 SDS Walk-in Repair 工单中 <strong>Check Inventory</strong> 功能的完整逻辑，包含 MPQ（最小包装量）圆整处理和库存预占机制。</p>
         <div class="callout info">
             <div class="callout-title">核心原则</div>
             <ul style="margin-top:8px; padding-left:20px;">
@@ -135,6 +136,7 @@
                 <li>原料库存不足 1 个 MPQ 时不可用（零散库存不参与分配）</li>
                 <li>替代料按优先级依次尝试</li>
                 <li>溢出量是业务必然结果，不限制，不前端显示，只作为后端逻辑存储</li>
+                <li>自维修工单涉及预占（软预占→硬预占），到店工单不涉及预占</li>
             </ul>
         </div>
         <h3>什么是 MPQ 圆整？</h3>
@@ -318,9 +320,136 @@ flowchart LR
             <tr><td><strong>D: 全部 Out of Stock</strong></td><td>不做任何变更</td></tr>
         </table>
     </div>
+    <div class="section" id="reservation">
+        <h2>8. 库存预占逻辑</h2>
+        <div class="callout info">
+            <div class="callout-title">核心原则</div>
+            <ul style="margin-top:8px; padding-left:20px;">
+                <li><strong>Check Inventory + Accept</strong>：点击 Accept 按钮时调用预占接口</li>
+                <li><strong>L1 提交审批</strong>：执行软预占（Soft Reserve）</li>
+                <li><strong>L2 点击 Accept</strong>：刷新 L1 的软预占（重新计算并更新预占记录）</li>
+                <li><strong>L2 点击 Approve</strong>：生成 FOC，自动向下游系统推送，执行库存硬预占（Hard Reserve）</li>
+                <li><strong>到店场景</strong>：不涉及预占，服务经理 Approve 之后自动生成 FOC 并向下游推送</li>
+            </ul>
+        </div>
+        <h3>8.1 预占类型定义</h3>
+        <table>
+            <tr><th>预占类型</th><th>触发时机</th><th>锁定强度</th><th>可被抢占</th><th>释放条件</th></tr>
+            <tr>
+                <td><strong>软预占</strong><br/>Soft Reserve</td>
+                <td>L1 提交审批时</td>
+                <td>弱锁定<br/>占用库存但不锁定</td>
+                <td><span class="badge badge-yellow">是</span><br/>其他工单可抢占</td>
+                <td>L2 审批拒绝 / 工单取消 / L2 Accept 刷新</td>
+            </tr>
+            <tr>
+                <td><strong>硬预占</strong><br/>Hard Reserve</td>
+                <td>L2 点击 Approve<br/>生成 FOC 后</td>
+                <td>强锁定<br/>库存不可被抢占</td>
+                <td><span class="badge badge-red">否</span></td>
+                <td>发货完成 / 工单关闭 / FOC Cancel</td>
+            </tr>
+        </table>
+        <h3>8.2 预占流程（自维修工单 L1/L2）</h3>
+        <div class="mermaid" style="background:#fafafa; border-radius:8px; padding:24px; overflow-x:auto;">
+flowchart TD
+    A([L1 创建工单]) --> B[Check Inventory<br/>+ 点击 Accept]
+    B --> C[调用预占接口<br/>执行软预占]
+    C --> D([L1 提交审批])
+    D --> E{L2 审批}
+    E -- "Reject" --> F[释放软预占<br/>工单回退到 Diagnosis]
+    E -- "Accept" --> G[点击 Accept<br/>刷新 L1 软预占<br/>重新计算 MPQ 圆整]
+    G --> H[更新预占记录<br/>Actual Qty / Overship Qty]
+    H --> I([L2 点击 Approve])
+    I --> J[生成 FOC Order]
+    J --> K[向下游系统推送<br/>执行硬预占]
+    K --> L([库存锁定<br/>不可被抢占])
+
+    style A fill:#1a73e8,color:#fff
+    style C fill:#f9ab00,color:#202124
+    style G fill:#f9ab00,color:#202124
+    style K fill:#0d652d,color:#fff
+    style L fill:#0d652d,color:#fff
+    style F fill:#c5221f,color:#fff
+        </div>
+        <h3>8.3 预占流程（到店工单）</h3>
+        <div class="callout success">
+            <div class="callout-title">到店场景特殊规则</div>
+            到店工单<strong>不涉及预占</strong>。服务经理 Approve 之后自动生成 FOC 并向下游系统推送，由下游系统直接执行库存扣减。
+        </div>
+        <div class="mermaid" style="background:#fafafa; border-radius:8px; padding:24px; overflow-x:auto;">
+flowchart TD
+    A([到店工单<br/>服务经理审批]) --> B[Check Inventory<br/>+ 点击 Accept]
+    B --> C[更新 Part List<br/>Actual Qty / Overship Qty]
+    C --> D([服务经理点击 Approve])
+    D --> E[自动生成 FOC Order]
+    E --> F[向下游系统推送]
+    F --> G([下游系统执行<br/>库存扣减])
+
+    style A fill:#1a73e8,color:#fff
+    style D fill:#6f42c1,color:#fff
+    style F fill:#0d652d,color:#fff
+    style G fill:#0d652d,color:#fff
+        </div>
+        <h3>8.4 预占数据模型</h3>
+        <table>
+            <tr><th>字段名</th><th>数据类型</th><th>说明</th></tr>
+            <tr><td>Reservation ID</td><td>String (UUID)</td><td>预占记录唯一标识</td></tr>
+            <tr><td>WO ID</td><td>Lookup</td><td>关联工单</td></tr>
+            <tr><td>WO Line ID</td><td>Lookup</td><td>关联工单行</td></tr>
+            <tr><td>Reservation Type</td><td>OptionSet</td><td>Soft Reserve / Hard Reserve</td></tr>
+            <tr><td>Material Number</td><td>String</td><td>物料号（原料或替代料）</td></tr>
+            <tr><td>Reserved Qty</td><td>Number</td><td>预占数量（= Actual Qty，圆整后）</td></tr>
+            <tr><td>Original Request Qty</td><td>Number</td><td>原始申请数量</td></tr>
+            <tr><td>Overship Qty</td><td>Number</td><td>溢出量</td></tr>
+            <tr><td>MPQ Applied</td><td>Number</td><td>应用的 MPQ 值</td></tr>
+            <tr><td>Plant</td><td>String</td><td>工厂代码</td></tr>
+            <tr><td>Location</td><td>String</td><td>仓库位置</td></tr>
+            <tr><td>Status</td><td>OptionSet</td><td>Active / Released / Converted</td></tr>
+            <tr><td>Created On</td><td>DateTime</td><td>预占创建时间</td></tr>
+            <tr><td>Released On</td><td>DateTime</td><td>预占释放时间（nullable）</td></tr>
+        </table>
+        <h3>8.5 预占释放规则</h3>
+        <table>
+            <tr><th>触发场景</th><th>释放类型</th><th>释放数量</th><th>说明</th></tr>
+            <tr>
+                <td>L2 Reject</td>
+                <td>软预占释放</td>
+                <td>Reserved Qty<br/>（= Actual Qty）</td>
+                <td>按实际预占量释放，不是申请量</td>
+            </tr>
+            <tr>
+                <td>工单 Cancel</td>
+                <td>软/硬预占释放</td>
+                <td>Reserved Qty</td>
+                <td>根据当前预占类型释放对应数量</td>
+            </tr>
+            <tr>
+                <td>L2 Accept 刷新</td>
+                <td>先释放旧软预占<br/>再创建新软预占</td>
+                <td>旧 Reserved Qty<br/>→ 新 Reserved Qty</td>
+                <td>重新计算 MPQ 圆整后更新预占记录</td>
+            </tr>
+            <tr>
+                <td>发货完成</td>
+                <td>硬预占转扣减</td>
+                <td>Reserved Qty</td>
+                <td>预占记录状态改为 Converted，库存正式扣减</td>
+            </tr>
+        </table>
+        <div class="callout danger">
+            <div class="callout-title">关键规则</div>
+            <ul style="margin-top:8px; padding-left:20px;">
+                <li><strong>释放数量 = 实际预占量（Reserved Qty）</strong>，不是申请量（Request Qty）</li>
+                <li>软预占被抢占时，工单需重新执行 Check Inventory</li>
+                <li>硬预占不可被抢占，库存锁定直到发货或取消</li>
+                <li>到店场景无预占环节，FOC 生成后直接由下游系统扣减库存</li>
+            </ul>
+        </div>
+    </div>
     <div class="section" id="foc">
-        <h2>8. FOC Order 生成逻辑</h2>
-        <h3>8.1 FOC Order Entity 字段</h3>
+        <h2>9. FOC Order 生成逻辑</h2>
+        <h3>9.1 FOC Order Entity 字段</h3>
         <table>
             <tr><th>字段名</th><th>数据来源</th><th>说明</th></tr>
             <tr><td>Material Number</td><td>Part List</td><td>物料号</td></tr>
@@ -343,15 +472,15 @@ flowchart LR
         </div>
     </div>
     <div class="section" id="multi-warehouse">
-        <h2>9. 多仓查询与拆单逻辑</h2>
-        <h3>9.1 多仓查询规则</h3>
+        <h2>10. 多仓查询与拆单逻辑</h2>
+        <h3>10.1 多仓查询规则</h3>
         <ul style="padding-left:20px; margin-bottom:16px;">
             <li>请求的 Plant + Location 包含 Account 中维护的所有仓库</li>
             <li>如果非荷兰仓，<strong>需要同时请求荷兰仓（NL12 + NL3S）库存</strong></li>
             <li>eScooter FR 经销商：只查 NL Plant + Location</li>
             <li>按 Priority 升序依次查询，当前 Location 完全满足时停止查询低优先级 Location</li>
         </ul>
-        <h3>9.2 多仓拆单规则</h3>
+        <h3>10.2 多仓拆单规则</h3>
         <table>
             <tr><th>场景</th><th>FOC Order 数量</th><th>Batch ID</th><th>说明</th></tr>
             <tr><td>单仓满足</td><td>1 个</td><td>1 个</td><td>一个 Plant + Location 满足全部需求</td></tr>
@@ -361,8 +490,8 @@ flowchart LR
         <p>同一 Work Order 有多料时，<strong>只拆单不拆料</strong>。</p>
     </div>
     <div class="section" id="flowchart">
-        <h2>10. 流程图</h2>
-        <p style="font-size:13px; color:var(--text-secondary); margin-bottom:16px;">以下流程图使用 Mermaid 渲染，包含标准判断节点（菱形）、分支标签和汇合路径。</p>
+        <h2>11. 流程图</h2>
+        <h3>11.1 Check Inventory + MPQ 圆整流程</h3>
         <div class="mermaid" style="background:#fafafa; border-radius:8px; padding:24px; overflow-x:auto;">
 flowchart TD
     A([服务经理点击<br/>Check Inventory]) --> B[获取 Pending Part List]
@@ -398,17 +527,55 @@ flowchart TD
     style P fill:#0d652d,color:#fff
     style N fill:#5f6368,color:#fff
         </div>
+        <h3>11.2 预占与 FOC 生成流程（自维修工单 L1/L2）</h3>
+        <div class="mermaid" style="background:#fafafa; border-radius:8px; padding:24px; overflow-x:auto;">
+flowchart TD
+    A([L1 创建工单]) --> B[Check Inventory<br/>+ 点击 Accept]
+    B --> C[调用预占接口<br/>执行软预占]
+    C --> D([L1 提交审批])
+    D --> E{L2 审批}
+    E -- "Reject" --> F[释放软预占<br/>工单回退到 Diagnosis]
+    E -- "Accept" --> G[点击 Accept<br/>刷新 L1 软预占<br/>重新计算 MPQ 圆整]
+    G --> H[更新预占记录<br/>Actual Qty / Overship Qty]
+    H --> I([L2 点击 Approve])
+    I --> J[生成 FOC Order]
+    J --> K[向下游系统推送<br/>执行硬预占]
+    K --> L([库存锁定<br/>不可被抢占])
+
+    style A fill:#1a73e8,color:#fff
+    style C fill:#f9ab00,color:#202124
+    style G fill:#f9ab00,color:#202124
+    style K fill:#0d652d,color:#fff
+    style L fill:#0d652d,color:#fff
+    style F fill:#c5221f,color:#fff
+        </div>
+        <h3>11.3 预占与 FOC 生成流程（到店工单）</h3>
+        <div class="mermaid" style="background:#fafafa; border-radius:8px; padding:24px; overflow-x:auto;">
+flowchart TD
+    A([到店工单<br/>服务经理审批]) --> B[Check Inventory<br/>+ 点击 Accept]
+    B --> C[更新 Part List<br/>Actual Qty / Overship Qty]
+    C --> D([服务经理点击 Approve])
+    D --> E[自动生成 FOC Order]
+    E --> F[向下游系统推送]
+    F --> G([下游系统执行<br/>库存扣减])
+
+    style A fill:#1a73e8,color:#fff
+    style D fill:#6f42c1,color:#fff
+    style F fill:#0d652d,color:#fff
+    style G fill:#0d652d,color:#fff
+        </div>
     </div>
     <div class="section" id="version">
-        <h2>11. 版本历史</h2>
+        <h2>12. 版本历史</h2>
         <table class="version-table">
             <tr><th>版本</th><th>日期</th><th>修改内容</th><th>修改人</th></tr>
             <tr><td>V1.0</td><td>2026-12-07</td><td>初始版本，包含 MPQ 圆整逻辑设计</td><td>Kevin Li</td></tr>
             <tr><td>V1.1</td><td>2026-12-07</td><td>流程图改用 Mermaid 标准渲染（菱形判断节点 + 分支标签 + 循环回路）</td><td>Kevin Li</td></tr>
+            <tr><td>V1.2</td><td>2026-12-07</td><td>新增第 8 章「库存预占逻辑」：软预占/硬预占定义、L1/L2/到店场景预占流程、预占数据模型、预占释放规则；更新流程图拆分为 3 个子流程</td><td>Kevin Li</td></tr>
         </table>
     </div>
     <div class="section" id="todo">
-        <h2>12. 待确认事项</h2>
+        <h2>13. 待确认事项</h2>
         <ul class="checklist">
             <li>MPQ 字段在 Product 表中的具体字段名（需确认 D365 字段 Schema Name）</li>
             <li>FOC Order 金额计算规则：按申请量（Request Qty）还是实际发货量（Actual Qty）计费</li>
