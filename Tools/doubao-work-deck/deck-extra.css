@@ -1,0 +1,49 @@
+/* 汇报deck 专用补充：架构图 / 卡片示意 / 时间线。只做布局，不覆盖主题色。 */
+.tpl-tech-sharing .slide.pad-b{padding-bottom:120px}
+.tpl-tech-sharing .card h4{font-size:23px;letter-spacing:-.01em}
+.tpl-tech-sharing .card p.dim{font-size:17px;line-height:1.7}
+.tpl-tech-sharing .tag{font-size:13px}
+.tpl-tech-sharing .krow{padding:16px 0}
+.tpl-tech-sharing .krow .a{font-size:22px}
+.tpl-tech-sharing .krow .b{font-size:16px;line-height:1.6}
+.tpl-tech-sharing .feat{display:grid;grid-template-columns:104px 1fr;gap:16px;align-items:baseline;padding:15px 0;border-bottom:1px dashed var(--border)}
+.tpl-tech-sharing .feat .v{font-size:17px;color:var(--text-2);line-height:1.6}
+.tpl-tech-sharing .feat .v b{color:#fff}
+.tpl-tech-sharing .trow{display:grid;grid-template-columns:170px 1fr;gap:18px;align-items:baseline;padding:15px 0;border-bottom:1px dashed var(--border)}
+.tpl-tech-sharing .trow b{color:#fff;font-size:18px;font-weight:700}
+.tpl-tech-sharing .trow span{color:var(--text-2);font-size:16px;line-height:1.55}
+
+.tpl-tech-sharing .flow{display:grid;grid-template-columns:1fr 44px 1fr 44px 1fr;align-items:center;gap:0;margin-top:32px}
+.tpl-tech-sharing .flow .node{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px 24px}
+.tpl-tech-sharing .flow .node h5{margin:0 0 8px;font-size:21px;color:#fff;font-weight:700}
+.tpl-tech-sharing .flow .node p{margin:0;font-size:16px;color:var(--text-2);line-height:1.6}
+.tpl-tech-sharing .flow .node .mono{font-size:12px;color:var(--accent-2);display:block;margin-bottom:8px;letter-spacing:.06em}
+.tpl-tech-sharing .flow .arrow{color:var(--text-3);font-size:26px;text-align:center}
+
+.tpl-tech-sharing .krow{display:grid;grid-template-columns:120px 1fr 1fr;gap:18px;padding:14px 0;border-bottom:1px dashed var(--border);align-items:baseline}
+.tpl-tech-sharing .krow .k{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--accent);letter-spacing:.04em}
+.tpl-tech-sharing .krow .a{font-size:19px;color:#fff;font-weight:600}
+.tpl-tech-sharing .krow .b{font-size:14px;color:var(--text-2);line-height:1.5}
+
+.tpl-tech-sharing .mockcard{background:#1a1f2b;border:1px solid var(--border-strong);border-radius:14px;padding:0;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.tpl-tech-sharing .mockcard .hd{padding:14px 18px;background:rgba(255,140,60,.14);border-bottom:1px solid rgba(255,140,60,.35)}
+.tpl-tech-sharing .mockcard .hd b{color:#ffb066;font-size:15px}
+.tpl-tech-sharing .mockcard .hd span{display:block;color:var(--text-3);font-size:11px;font-family:'JetBrains Mono',monospace;margin-top:2px}
+.tpl-tech-sharing .mockcard .bd{padding:14px 18px}
+.tpl-tech-sharing .mockcard .row{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border:1px solid var(--border);border-radius:8px;margin-bottom:8px;font-size:13px}
+.tpl-tech-sharing .mockcard .row .l{color:var(--text-1)}
+.tpl-tech-sharing .mockcard .row .c{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--accent)}
+.tpl-tech-sharing .mockcard .row.open{border-color:rgba(255,176,102,.5);background:rgba(255,176,102,.06)}
+.tpl-tech-sharing .mockcard .sub{padding:10px 12px;margin:-4px 0 10px;border-left:2px solid rgba(255,176,102,.5);font-size:12px;color:var(--text-2);line-height:1.6}
+.tpl-tech-sharing .mockcard .ft{padding:10px 18px 14px;font-size:12px;color:var(--accent-2);font-family:'JetBrains Mono',monospace}
+
+.tpl-tech-sharing .tline{position:relative;margin-top:26px;padding-left:26px}
+.tpl-tech-sharing .tline::before{content:"";position:absolute;left:5px;top:6px;bottom:6px;width:1px;background:var(--border-strong)}
+.tpl-tech-sharing .tline .it{position:relative;margin-bottom:16px}
+.tpl-tech-sharing .tline .it::before{content:"";position:absolute;left:-25px;top:7px;width:9px;height:9px;border-radius:50%;background:var(--accent)}
+.tpl-tech-sharing .tline .it b{color:#fff;font-size:19px}
+.tpl-tech-sharing .tline .it .t{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--accent-2);margin-right:10px}
+.tpl-tech-sharing .tline .it p{margin:4px 0 0;font-size:16px;color:var(--text-2);line-height:1.6}
+
+.tpl-tech-sharing .big{font-size:64px;font-weight:800;color:#fff;line-height:1;letter-spacing:-.03em}
+.tpl-tech-sharing .big sub{font-size:16px;color:var(--text-3);font-weight:500;letter-spacing:0;vertical-align:baseline;margin-left:6px}

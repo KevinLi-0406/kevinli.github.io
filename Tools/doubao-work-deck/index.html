@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>豆包工作 · 个人助手 | 定时任务 / 连接器 / 卡片</title>
+<link rel="stylesheet" href="./assets/fonts.css">
+<link rel="stylesheet" href="./assets/base.css">
+<link rel="stylesheet" href="./assets/animations/animations.css">
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./deck-extra.css">
+</head>
+<body class="tpl-tech-sharing">
+<div class="deck">
+
+  <!-- 1 Cover -->
+  <section class="slide pad-b" data-title="封面">
+    <p class="kicker">doubao-work / 2026-12-14</p>
+    <h1 class="h1 anim-fade-up" data-anim="fade-up">让 Agent 替我值班<br>把三处信息收进<span style="background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent">一张卡</span></h1>
+    <p class="lede mt-m" style="font-size:20px">群聊、邮箱、D365 集成日志 —— 用豆包工作的<b>定时任务 + 自建连接器 + 飞书卡片</b>，做成每小时自己跑一遍的个人助手。</p>
+    <p class="mono mt-m" style="color:var(--text-3);font-size:14px">汇报人 / 李奕兴 · 海外销服产品组 · 15 min</p>
+  </section>
+    <div class="notes">开场：这不是演示一个 Demo，而是我这两周在豆包工作里真的在用的一套东西。它每小时跑一次，把散在群聊、邮箱、D365 日志里的待办收成一张卡发给我。</div>
+  </section>
+
+  <!-- 2 Agenda -->
+  <section class="slide" data-title="路线">
+    <p class="kicker">agenda</p>
+    <h2 class="h2">今天讲五件事</h2>
+    <div class="stack mt-l">
+      <div class="agenda-row"><span class="num">01</span><span class="t">现场：信息到底散在哪</span><span class="d">~2min</span></div>
+      <div class="agenda-row"><span class="num">02</span><span class="t">能力地图：豆包工作能拼出什么</span><span class="d">~3min</span></div>
+      <div class="agenda-row"><span class="num">03</span><span class="t">三个关键件：定时任务 / 连接器 / 卡片</span><span class="d">~6min</span></div>
+      <div class="agenda-row"><span class="num">04</span><span class="t">多维表格：让每件事有状态、能下钻</span><span class="d">~2min</span></div>
+      <div class="agenda-row"><span class="num">05</span><span class="t">一次运行的全链路 + 下一步</span><span class="d">~2min</span></div>
+    </div>
+  </section>
+
+  <!-- 3 问题 -->
+  <section class="slide" data-title="现场">
+    <p class="kicker">// 现场</p>
+    <h2 class="h2">待办不在一个地方，<br>于是就有了三次切换。</h2>
+    <div class="grid g3 mt-l">
+      <div class="card card-accent"><h4>群聊 / 单聊</h4><p class="dim">经销商、服务商、内部群。重要的一句“这个要改”，夹在两百条闲聊里。</p><span class="tag mt-s">容易刷过去</span></div>
+      <div class="card card-accent"><h4>邮箱</h4><p class="dim">“请在 12-16 前确认金额”，读完关了窗口，截止日就沉底了。</p><span class="tag mt-s">容易忘</span></div>
+      <div class="card card-accent"><h4>D365 集成日志</h4><p class="dim">Integration Log 里 Failed 的记录，没人盯就一直失败。</p><span class="tag mt-s">容易漏</span></div>
+    </div>
+    <p class="lede mt-l">三个入口 = 三次切换 = 三个漏点。<b>真正需要的不是更多入口，而是一个汇总口径。</b></p>
+    <div class="notes">这一页是共鸣页：大家都有这个问题。注意别吐槽系统，只说信息分布。</div>
+  </section>
+
+  <!-- 4 能力地图 -->
+  <section class="slide" data-title="能力地图">
+    <p class="kicker">capability-map</p>
+    <h2 class="h2">豆包工作给的四层积木</h2>
+    <div class="grid g2 mt-l" style="gap:18px">
+      <div class="card"><h4><span class="mono" style="color:var(--accent)">01</span>　定时任务</h4><p class="dim">按 cron 自动唤起 Agent，不用人点。到点自己跑、自己发结果。</p></div>
+      <div class="card"><h4><span class="mono" style="color:var(--accent)">02</span>　自定义连接器</h4><p class="dim">把内部系统接成 Agent 能调的工具。我接的是 Dataverse（D365）。</p></div>
+      <div class="card"><h4><span class="mono" style="color:var(--accent)">03</span>　飞书卡片</h4><p class="dim">结果不只是文字，是可折叠、可跳转、可点开的卡片。</p></div>
+      <div class="card"><h4><span class="mono" style="color:var(--accent)">04</span>　多维表格</h4><p class="dim">当状态机用：未办/已办、模块归属、看板下钻，全在一个 Base 里。</p></div>
+    </div>
+    <p class="lede mt-m">四层叠起来 = <b>会自己醒来 + 能读内部系统 + 有地方存状态 + 会把结论推给人</b>。</p>
+  </section>
+
+  <!-- 5 架构 -->
+  <section class="slide" data-title="架构">
+    <p class="kicker">// architecture</p>
+    <h2 class="h2">一条数据流，四个环节</h2>
+    <div class="flow">
+      <div class="node">
+        <span class="mono">SOURCES</span>
+        <h5>三个来源</h5>
+        <p>飞书未读（单聊+群聊）<br>邮箱（主题/正文/附件）<br>D365 Integration Log</p>
+      </div>
+      <div class="arrow">→</div>
+      <div class="node">
+        <span class="mono">AGENT + SKILL</span>
+        <h5>采集与判定</h5>
+        <p>lark-cli 读飞书<br>dataverse-prd MCP 拉 Failed<br>关键词规则判模块</p>
+      </div>
+      <div class="arrow">→</div>
+      <div class="node">
+        <span class="mono">BITABLE</span>
+        <h5>状态与视图</h5>
+        <p>沟通记录 / 接口报错日志<br>未办·已办视图 + 看板下钻<br>运行记录留痕</p>
+      </div>
+    </div>
+    <div class="flow" style="grid-template-columns:1fr;margin-top:14px">
+      <div class="node" style="border-color:rgba(255,176,102,.45)">
+        <span class="mono" style="color:#ffb066">OUTPUT</span>
+        <h5>每小时一张卡片 → 我的私聊</h5>
+        <p>本次新增邮件 X · 新增报错 Y · 未办汇总（可展开看清单）· 一键跳多维表格</p>
+      </div>
+    </div>
+    <div class="notes">这页是全场的骨架，后面三页就是把中间三个盒子拆开讲。</div>
+  </section>
+
+  <!-- 6 定时任务 -->
+  <section class="slide" data-title="定时任务">
+    <p class="kicker">// capability 01 · cron</p>
+    <h2 class="h2">到点自己醒，不用人催</h2>
+    <div class="grid g2 mt-l" style="align-items:start">
+      <div>
+        <div class="krow"><span class="k">每小时 :05</span><span class="a">D365 接口日志同步</span><span class="b">拉 Failed → 判迈创场景 → 发群卡片 → 标记已发</span></div>
+        <div class="krow"><span class="k">每小时</span><span class="a">个人助手巡检</span><span class="b">未读 + 邮件 + 报错 → 写表 → 发我私聊</span></div>
+        <div class="krow"><span class="k">每周五 17:30</span><span class="a">本周工作总结</span><span class="b">读本地邮件摘要 + 日程，出一份周报草稿</span></div>
+        <div class="krow"><span class="k">事件触发</span><span class="a">工单新增监控</span><span class="b">不按时间，按数据变化叫醒 Agent</span></div>
+      </div>
+      <div class="terminal">
+        <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span>cron / 我踩过的三个坑</span></div>
+<pre><span class="cmt"># 1. 任务描述要能被"重新读懂"</span>
+query 首句：本次请求是由「{任务名}」定时任务
+         到时触发的 …… <span class="cmt">// 否则模型会当成闲聊</span>
+
+<span class="cmt"># 2. 重跑必须幂等</span>
+按 日志ID / 邮件ID 去重，重复触发不产生脏数据
+
+<span class="cmt"># 3. 失败要留痕</span>
+每次写一条「运行记录」：扫描 / 新增 / 耗时 / 结果
+<span class="cmt">// 出问题先看运行记录，不猜</span></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 连接器 -->
+  <section class="slide" data-title="连接器">
+    <p class="kicker">// capability 02 · mcp connector</p>
+    <h2 class="h2">让 Agent 直接读 D365，<br>而不是等我导表。</h2>
+    <div class="grid g2 mt-l" style="align-items:start">
+      <div>
+        <p class="lede">自建连接器 <span class="mono">dataverse-prd</span> 暴露的是<b>查询能力</b>，不是固定报表：</p>
+        <div class="stack mt-m">
+          <div class="tag">execute_fetchxml · 直接跑 FetchXML</div>
+          <div class="tag">list_entities · 先看有什么实体</div>
+          <div class="tag">get_relationships · 摸清关联再写查询</div>
+        </div>
+        <p class="lede mt-m">好处：查询条件写在任务里，改口径不用找人改接口；权限还是 Dataverse 那套，不额外开口子。</p>
+      </div>
+      <div class="terminal">
+        <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span>fetchxml · Integration Log</span></div>
+<pre><span class="kw">&lt;fetch&gt;</span>
+  <span class="kw">&lt;entity</span> name=<span class="str">"new_integrationlog"</span><span class="kw">&gt;</span>
+    <span class="kw">&lt;filter&gt;</span>
+      <span class="kw">&lt;condition</span> attribute=<span class="str">"new_status"</span>
+                 operator=<span class="str">"eq"</span> value=<span class="str">"Failed"</span> <span class="kw">/&gt;</span>
+      <span class="kw">&lt;condition</span> attribute=<span class="str">"createdon"</span>
+                 operator=<span class="str">"ge"</span> value=<span class="str">"2026-12-14"</span> <span class="kw">/&gt;</span>
+    <span class="kw">&lt;/filter&gt;</span>
+  <span class="kw">&lt;/entity&gt;</span>
+<span class="kw">&lt;/fetch&gt;</span>
+
+<span class="cmt">// 只取增量，避免每小时全表扫</span></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 卡片 -->
+  <section class="slide" data-title="卡片">
+    <p class="kicker">// capability 03 · lark card 2.0</p>
+    <h2 class="h2">结论要能一眼看完，<br>细节要能一层点开。</h2>
+    <div class="grid g2 mt-l" style="align-items:start;gap:28px">
+      <div class="mockcard">
+        <div class="hd"><b>个人助手 · 每小时巡检</b><span>未办 5 · 已办 4 ｜ 2026-12-14 16:02</span></div>
+        <div class="bd">
+          <div class="row"><span class="l">未处理邮件</span><span class="c">1 条 · 展开 ⌄</span></div>
+          <div class="row open"><span class="l">未处理系统异常</span><span class="c">3 条 · 收起 ⌃</span></div>
+          <div class="sub">WO05122620026 · 备件数超出 BOM<br><span style="color:var(--text-3)">订单与交付 · Push WO to SCM · 12-14 09:02</span></div>
+          <div class="row"><span class="l">已办事项（对照用）</span><span class="c">4 条 · 展开 ⌄</span></div>
+          <div class="ft">打开多维表格 ｜ 邮件原文 ｜ 未办明细 ｜ 已办清单</div>
+        </div>
+      </div>
+      <div>
+        <div class="feat"><span class="tag">折叠面板</span><span class="v"><b>collapsible_panel</b> 默认收起，点标题展开清单，再点收起</span></div>
+        <div class="feat"><span class="tag">数字先行</span><span class="v">标题里直接写「未办 5 / 已办 4」，不用点开就知道今天多少事</span></div>
+        <div class="feat"><span class="tag">可下钻</span><span class="v">点条目跳邮件线程、跳 D365 那条日志；面板底部给「查看全部」</span></div>
+        <div class="feat"><span class="tag">可跳转</span><span class="v">底部固定链接落到 Base 的指定视图，不是首页</span></div>
+        <p class="lede mt-l">一张卡回答三个问题：<b>现在有几件事、分别在哪、点进去是什么。</b></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 多维表格 -->
+  <section class="slide" data-title="多维表格">
+    <p class="kicker">// capability 04 · bitable as state machine</p>
+    <h2 class="h2">六张表，撑起"有状态"</h2>
+    <div class="grid g2 mt-l" style="align-items:start">
+      <div>
+        <div class="trow"><b>沟通记录</b><span>邮件主题 / 正文全文 / 附件 / 收件人；群聊摘要</span></div>
+        <div class="trow"><b>接口报错日志</b><span>工单号 / 集成场景 / 错误码 / 原始请求响应</span></div>
+        <div class="trow"><b>模块关键词配置</b><span>39 条规则，改表即改判定</span></div>
+        <div class="trow"><b>已处理判定规则</b><span>什么算“已办”，人工可覆盖</span></div>
+        <div class="trow"><b>监控源配置</b><span>取数范围、黑白名单</span></div>
+        <div class="trow"><b>运行记录</b><span>每次跑的扫描量 / 新增 / 耗时 / 结果</span></div>
+      </div>
+      <div class="card" style="padding:26px 28px">
+        <h4>模块判定：配置驱动，不是写死</h4>
+        <p class="dim" style="font-size:14px;line-height:1.8">按优先级从小到大扫关键词，第一条命中即定模块，同时记下命中的词。</p>
+        <div class="terminal" style="margin-top:14px">
+          <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span>规则示例</span></div>
+<pre>Failed        → 系统与接口   p5
+Push WO to SCM→ 订单与交付   p8
+扣账          → 备件与物料   p18
+LDS           → 经销商与门店 p20
+<span class="cmt">未命中 → 其他（保留人工指定优先）</span></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 看板 -->
+  <section class="slide" data-title="看板">
+    <p class="kicker">// dashboard · drill-down</p>
+    <h2 class="h2">看板上点一根柱子，<br>下面就是那批明细。</h2>
+    <div class="grid g2 mt-l" style="align-items:start">
+      <div>
+        <div class="krow" style="grid-template-columns:132px 1fr"><span class="k">未办总览</span><span class="a" style="font-size:16px">未处理邮件 / 消息 / 系统异常 三个数字卡</span></div>
+        <div class="krow" style="grid-template-columns:132px 1fr"><span class="k">按模块柱图</span><span class="a" style="font-size:16px">点「订单与交付」，下方明细即时筛成这 3 条</span></div>
+        <div class="krow" style="grid-template-columns:132px 1fr"><span class="k">已办清单</span><span class="a" style="font-size:16px">已处理 / 无需处理分开，和未办对照看</span></div>
+        <div class="krow" style="grid-template-columns:132px 1fr"><span class="k">视图直链</span><span class="a" style="font-size:16px">卡片里的链接精确到视图，不是 Base 首页</span></div>
+      </div>
+      <div class="card" style="padding:26px">
+        <h4 class="mono" style="color:var(--accent-2)">drill-down 规则</h4>
+        <div class="stack mt-m" style="font-size:14px;color:var(--text-2);line-height:1.9">
+          <div><span style="color:var(--accent)">1.</span> 图表与明细表必须同源同仪表盘</div>
+          <div><span style="color:var(--accent)">2.</span> 明细视图里保留联动字段（所属模块）可见</div>
+          <div><span style="color:var(--accent)">3.</span> 点柱子 = 给明细下筛选，不是跳新页面</div>
+          <div><span style="color:var(--accent)">4.</span> 卡片文字只做摘要，判断去表里做</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11 GitHub -->
+  <section class="slide" data-title="发布到 GitHub">
+    <p class="kicker">// capability 05 · github</p>
+    <h2 class="h2">这份 deck 本身，<br>也是一条可分享的链接。</h2>
+    <div class="grid g2 mt-l" style="align-items:start;gap:34px">
+      <div>
+        <div class="feat"><span class="tag">一个仓库</span><span class="v">HTML + 主题 + 动画资源一次提交，<b>克隆下来就能放</b></span></div>
+        <div class="feat"><span class="tag">版本可回溯</span><span class="v">每次改稿是一次 commit，谁改的、改了什么，都查得到</span></div>
+        <div class="feat"><span class="tag">不用配凭据</span><span class="v">用 GitHub 连接器直接推文件，本机不落 token</span></div>
+        <div class="feat"><span class="tag">链接可转发</span><span class="v">发一个网址给同事，打开就是全屏演示</span></div>
+      </div>
+      <div class="card" style="padding:26px">
+        <h4>发布这条链路的四步</h4>
+        <div class="tline" style="margin-top:18px">
+          <div class="it"><span class="t">01</span><b>生成静态文件</b><p>index.html + style.css + assets/</p></div>
+          <div class="it"><span class="t">02</span><b>建仓库 · 推文件</b><p>一次 commit 全量推上去，含目录结构</p></div>
+          <div class="it"><span class="t">03</span><b>开 Pages</b><p>main 分支根目录，静态托管，无需服务器</p></div>
+          <div class="it" style="margin-bottom:0"><span class="t">04</span><b>拿链接</b><p>https://用户名.github.io/仓库名/</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">这页讲"产出物怎么交付"：不是发一个 30MB 的 PPTX 到群里，而是一个链接。别人打开就是演示模式，还能看到版本记录。</div>
+  </section>
+
+  <!-- 12 全链路 -->
+  <section class="slide" data-title="全链路">
+    <p class="kicker">// one run · 16:00 → 16:02</p>
+    <h2 class="h2">每小时这两分钟发生什么</h2>
+    <div class="grid g2 mt-l" style="align-items:start;gap:36px">
+      <div class="tline" style="margin-top:6px">
+        <div class="it"><span class="t">:00</span><b>定时任务唤醒 Agent</b><p>带任务名 + 上次运行时间，读配置表拿到取数范围</p></div>
+        <div class="it"><span class="t">:00–01</span><b>三路采集</b><p>飞书未读（过滤机器人与系统通知）、邮箱正文与附件、Dataverse Failed 增量</p></div>
+        <div class="it"><span class="t">:01</span><b>判定 + 归模块</b><p>规则表判已办/未办，关键词表判模块；人工指定过的不覆盖</p></div>
+        <div class="it"><span class="t">:01</span><b>写表</b><p>新记录进两张明细表，按来源 ID 去重，同时写一条运行记录</p></div>
+        <div class="it"><span class="t">:02</span><b>发卡</b><p>新增数 + 未办清单 + 跳转链接，发我私聊；发送成功才算收工</p></div>
+      </div>
+      <div class="card" style="padding:26px">
+        <h4>三个不写在需求里、但必须有的设计</h4>
+        <div class="stack mt-m" style="font-size:14px;color:var(--text-2);line-height:1.9">
+          <div><span style="color:var(--accent)">◆</span> <b style="color:#fff">幂等</b>：同一封邮件跑十次，表里只有一条</div>
+          <div><span style="color:var(--accent)">◆</span> <b style="color:#fff">失败可见</b>：发送失败不标记已发，下一轮会重试</div>
+          <div><span style="color:var(--accent)">◆</span> <b style="color:#fff">人工优先</b>：我改过的判定，脚本不再覆盖</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12 效果与下一步 -->
+  <section class="slide pad-b" data-title="收尾" style="padding-bottom:210px">
+    <p class="kicker">// takeaways</p>
+    <h2 class="h2" style="font-size:46px">这套东西真正的价值，<br>是把“我发现”变成“它提醒我”。</h2>
+    <div class="grid g3 mt-l">
+      <div class="card card-accent"><div class="big">3<sub>→1</sub></div><p class="dim mt-s">三个入口收敛到一个口径，漏点从"可能"变成"看得见"</p></div>
+      <div class="card card-accent"><div class="big">39<sub>条规则</sub></div><p class="dim mt-s">模块判定靠配置表，业务同事能自己改，不用等改代码</p></div>
+      <div class="card card-accent"><div class="big">24<sub>次/天</sub></div><p class="dim mt-s">每小时自己跑一遍，我只在卡片里做判断</p></div>
+    </div>
+    <p class="lede mt-m" style="font-size:16px"><b>下一步</b>：确认邮件源 · 群聊按条存原文 · 告警按“要不要我动手”分级</p>
+    <div class="notes">收尾不要念数字，念那句“把我发现变成它提醒我”。最后留时间问：你们组最想先接哪个源。</div>
+  </section>
+
+</div>
+<script src="./assets/runtime.js"></script>
+</body>
+</html>

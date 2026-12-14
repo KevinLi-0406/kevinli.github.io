@@ -18,6 +18,7 @@
 | 火柴人冒险 | `stickman-adventure/index.html` | 趣味横版闯关小游戏 |
 | 奇怪的杰尼龟 | `squirts/index.html` | 个人兴趣 - 虚拟宠物 |
 | 奇怪的小鸡毛 | `chicks/index.html` | 个人兴趣 - 虚拟宠物 |
+| 豆包工作汇报 Deck | `doubao-work-deck/index.html` | 个人助手自动化汇报（13 页 HTML PPT） |
 
 ## 约定
 
