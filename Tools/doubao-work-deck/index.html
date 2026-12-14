@@ -134,6 +134,9 @@ query 首句：本次请求是由「{任务名}」定时任务
           <div class="tag">get_relationships · 摸清关联再写查询</div>
         </div>
         <p class="lede mt-m">好处：查询条件写在任务里，改口径不用找人改接口；权限还是 Dataverse 那套，不额外开口子。</p>
+        <div class="card mt-m" style="padding:15px 18px">
+          <p style="font-size:14px;color:var(--text-2);line-height:1.75;margin:0"><b style="color:var(--accent)">第二个连接器 · GitHub</b>：同一套接法再接一个 —— 读仓库、建仓库、推文件。<b style="color:#fff">第 11 页那份 deck 就是它推上去的</b>，本机不落 token。</p>
+        </div>
       </div>
       <div class="terminal">
         <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span>fetchxml · Integration Log</span></div>
@@ -237,16 +240,16 @@ LDS           → 经销商与门店 p20
       <div>
         <div class="feat"><span class="tag">一个仓库</span><span class="v">HTML + 主题 + 动画资源一次提交，<b>克隆下来就能放</b></span></div>
         <div class="feat"><span class="tag">版本可回溯</span><span class="v">每次改稿是一次 commit，谁改的、改了什么，都查得到</span></div>
-        <div class="feat"><span class="tag">不用配凭据</span><span class="v">用 GitHub 连接器直接推文件，本机不落 token</span></div>
-        <div class="feat"><span class="tag">链接可转发</span><span class="v">发一个网址给同事，打开就是全屏演示</span></div>
+        <div class="feat"><span class="tag">连接器分工</span><span class="v">GitHub 连接器建仓库、推 commit；页面托管交给<b>已开 Pages 的门户站</b></span></div>
+        <div class="feat"><span class="tag">链接可转发</span><span class="v">发一个网址给同事，打开就是全屏演示，不用收 30MB 的 pptx</span></div>
       </div>
       <div class="card" style="padding:26px">
         <h4>发布这条链路的四步</h4>
         <div class="tline" style="margin-top:18px">
           <div class="it"><span class="t">01</span><b>生成静态文件</b><p>index.html + style.css + assets/</p></div>
           <div class="it"><span class="t">02</span><b>建仓库 · 推文件</b><p>一次 commit 全量推上去，含目录结构</p></div>
-          <div class="it"><span class="t">03</span><b>开 Pages</b><p>main 分支根目录，静态托管，无需服务器</p></div>
-          <div class="it" style="margin-bottom:0"><span class="t">04</span><b>拿链接</b><p>https://用户名.github.io/仓库名/</p></div>
+          <div class="it"><span class="t">03</span><b>落到站点目录</b><p>推到我已开 Pages 的门户仓库 Tools/ 下，门户自动扫描列出</p></div>
+          <div class="it" style="margin-bottom:0"><span class="t">04</span><b>拿链接</b><p>kevinli-0406.github.io → Tools/doubao-work-deck/</p></div>
         </div>
       </div>
     </div>
