@@ -1,0 +1,36 @@
+{
+  "_doc": "召回测试管线连接配置模板",
+  "_usage": "复制为 config.json 并替换 <REPLACE_ME>；或改用环境变量注入。真实值不得提交到仓库",
+  "_security": "DIFY_KEY 为知识库级 Key（可读写文档），泄露即等于库被接管，务必保密",
+
+  "_env_alternative": "DIFY_BASE / DIFY_KEY / DIFY_DATASET / LARK_PROFILE / BITABLE_APP / TABLE_RUNS / TABLE_DETAILS",
+
+  "dify": {
+    "base": "<REPLACE_ME>",
+    "key": "<REPLACE_ME>",
+    "dataset_id": "<REPLACE_ME>",
+    "_note": "知识库级 dataset Key；检索评估用 hit-testing，写入用 create-by-text/delete"
+  },
+  "retrieval_model": {
+    "search_method": "semantic_search",
+    "reranking_enable": false,
+    "top_k": 3,
+    "score_threshold_enabled": false,
+    "_note": "keyword_search 在部分部署不可用（对所有词返回空），统一用 semantic"
+  },
+  "feishu": {
+    "cli_profile": "<REPLACE_ME>",
+    "_note": "lark-cli 凭证 profile（user 身份），用于台账多维表格与 Wiki 文件同步"
+  },
+  "bitable": {
+    "app_token": "<REPLACE_ME>",
+    "table_runs": "<REPLACE_ME>",
+    "table_details": "<REPLACE_ME>",
+    "_note": "测试台账两张表：测试记录（轮级）+ 测试明细（条级）"
+  },
+  "kb_sync": {
+    "kb_source": "kb-source.json",
+    "_note": "消费端（如飞书 AI 同事）知识文件映射；同步步按 obj_token 推新版本，token 不变",
+    "_mechanism": "消费端答复前按 obj_token 重新 download 拉最新版本"
+  }
+}

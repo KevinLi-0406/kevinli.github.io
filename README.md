@@ -50,7 +50,8 @@ kevinli.github.io/
 │   ├── feishu-bot/         # 飞书 Bot
 │   ├── monitored-chats.json # 监控群聊配置
 │   ├── presentations/      # 演示文稿
-│   └── wecom-bot/          # 企业微信 Bot
+│   ├── wecom-bot/          # 企业微信 Bot
+│   └── recall-test-pipeline/  # 全自动召回测试与知识库自愈管线（方案+脚本）
 │
 ├── docs/                   # 技术文档
 │   └── mysav-issue-analysis.md # MySAV 问题分析
@@ -69,6 +70,10 @@ kevinli.github.io/
 我正在构建一个**统一信息平台**，整合企微、飞书、Teams、邮件四大平台，并通过 AI Bot 实现智能问答和自动总结。
 
 详细设计文档：[统一信息平台架构设计](Integration/unified-platform.md)
+
+### 召回测试与知识库自愈管线
+
+QA 知识库每日自动化闭环：召回测试（答案段锚定判定）→ 差距修补 → 多端分发 → 台账留痕。方案总览：[recall-test-pipeline/README.md](Integration/recall-test-pipeline/README.md)
 
 ### 已完成集成
 

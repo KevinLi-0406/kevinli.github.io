@@ -13,18 +13,19 @@ Integration/
 ├── requirements.md           # 功能需求文档
 ├── integration-details.md    # 集成详情（配置、功能状态、任务、进度、错误记录）
 ├── d365-mcp-config.json      # D365 MCP 配置模板（secret 已脱敏）
-── monitored-chats.json      # 飞书消息监听配置
+├── monitored-chats.json      # 飞书消息监听配置
 ├── sync-log.md               # GitHub 仓库同步日志
 ├── feishu-bot/               # 飞书实时监听机器人（WebSocket + Dify）
 │   ├── feishu-bot.js
 │   ├── package.json
 │   ├── .env.example
 │   └── README.md
-└── wecom-bot/                # 企微智能机器人（WebSocket + Dify）
+├── wecom-bot/                # 企微智能机器人（WebSocket + Dify）
     ├── wecom-bot.js
     ├── package.json
     ├── .env.example
     └── README.md
+└── recall-test-pipeline/     # 全自动召回测试与知识库自愈管线（方案+脚本）
 ```
 
 ## 集成状态
@@ -48,3 +49,11 @@ Integration/
 - [D365 MCP 配置模板](d365-mcp-config.json) — 生产/测试环境 MCP JSON（secret 已脱敏）
 - [飞书 Bot 子项目](feishu-bot/) — WebSocket 实时监听 + Dify + IMAP/SMTP 邮件
 - [企微 Bot 子项目](wecom-bot/) — WebSocket 长连接 + Dify（流式回复 + 会话隔离）
+
+---
+
+## Recall Test Pipeline - 召回测试与知识库自愈
+
+> [方案总览](recall-test-pipeline/README.md) ｜ [完整口径](recall-test-pipeline/pipeline.md)
+
+QA 知识库（Dify）的每日自动化闭环：采集（日报/邮件/问题表格）→ 召回测试（v2 答案段锚定判定）→ 差距修补（六级渠道找答案自动补 QA）→ 推送验证 → 台账留痕 → 私聊汇报。核心创新是**答案段锚定判定**：关键词命中必须落在真实答案段才算通过，挤出"撞词虚高"。基线：139 条测试集 / 命中率 95.7%（v2 口径）/ 人工介入仅 2 种场景。
