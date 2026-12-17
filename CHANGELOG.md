@@ -2,11 +2,31 @@
 
 All notable changes to this project will be documented in this file.
 
+## 2026-12-17
+
+### 2026-12-17 15:45 (UTC+8)
+- **修改文件**：`Integration/recall-test-pipeline/`（新增子项目：README.md、pipeline.md、config-example.json、queries-example.json、scripts/step2_run_test.py、scripts/step7_record.py、scripts/step21_kb_sync.py）、`Integration/README.md`、`README.md`
+- **变更类型**：新增
+- **变更描述**：新增「全自动召回测试与知识库自愈管线」方案资产——
+  1. 方案：QA 知识库每日自动闭环（豆包日报/邮件/表格采集 → 召回测试 → 六级渠道找答案 → 自动补 QA → 推送验证 → 台账留痕 → 私聊汇报）
+  2. 核心创新：判定口径 v2 答案段锚定验证（kw 逐段命中 + anchor 内容锚定，有锚未中即真缺口），实测挤出 4 条撞词虚高命中（98.6%→95.7%）
+  3. 脚本：step2（锚定判定）、step7（台账批次写入）、step21（消费端知识源增量同步，file_token 不变推新版本）；端点/密钥/内部 ID 全部脱敏为 <REPLACE_ME> 或环境变量
+  4. 文档：README（方案总览+复用指南）、pipeline.md（完整执行口径）、config/queries 模板
+- **影响范围**：Integration 目录新增子项目；根 README 与 Integration/README 目录树/项目段落同步更新
+- **关联请求**："把这一套方案补充到 github 中，形成个人资产"
+- **Commit**：`4dc0cb0` - feat(Integration): 新增召回测试与知识库自愈管线方案资产
+
 ## 2026-10-26
 
 ### 仓库结构整理
 - **修改文件**：`README.md`、`Tools/README.md`、`Tools/project-config.json`、`Tools/stickman-adventure/`（新）、`Tools/travel-planner/beijing-weekend-drive.html`（移入）、`Knowledge/`（删除）
 - **变更类型**：重构 + 清理
+
+## 2026-09-09
+
+### 2026-09-09 12:15 (UTC+8)
+- **修改文件**：`Knowledge/03-Lessons/cron-feishu-notification-misroute.md`、`Knowledge/03-Lessons/README.md`
+- **变更类型**：新增 + 修复
 - **变更描述**：
   1. 归位散落文件：`Tools/stickman-adventure.html` 移入 `Tools/stickman-adventure/index.html`（门户可自动扫描发现）；`docs/beijing-weekend-drive.html` 移入 `Tools/travel-planner/`
   2. 清理废弃文件：删除 `Knowledge/` 空壳目录（知识库已迁移至 Dify）
