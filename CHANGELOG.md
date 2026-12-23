@@ -15,6 +15,7 @@ All notable changes to this project will be documented in this file.
 - **影响范围**：Integration/presentations 目录新增子项目；不影响现有页面
 - **关联请求**："把这个html推送到github"
 - **Commit**：`cb449a3` - feat(presentations): 新增召回测试与自愈管线技术分享幻灯片
+- **补充修改**：全部 14 个内容页 kicker 统一为「PART X/6 · 章节名」进度编号,与议程页 01-06 一一对应;议程 03/05 措辞随分段微调
 
 ## 2026-12-17
 
