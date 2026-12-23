@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-themes="blueprint,tokyo-night,corporate-clean">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dify 知识库召回测试与自愈管线 · 技术分享</title>
+<link rel="stylesheet" href="ui/fonts.css">
+<link rel="stylesheet" href="ui/base.css">
+<link rel="stylesheet" id="theme-link" href="ui/blueprint.css">
+<link rel="stylesheet" href="ui/animations.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="tpl-presenter-mode-reveal">
+<div class="deck">
+
+  <!-- ============ 1. COVER ============ -->
+  <section class="slide" data-title="Cover">
+    <p class="kicker">tech-sharing / rag-ops</p>
+    <h1 class="h1 anim-fade-up" data-anim="fade-up">Dify 知识库<br><span style="background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent">召回测试与自愈管线</span></h1>
+    <p class="lede mt-m">从「召回质量不可知」到 <strong>每天定时跑批 · 连续 4 批 100% 满分</strong> 的工程化复盘</p>
+    <div class="speaker">
+      <div class="av"></div>
+      <div><b>Kevin Li · 李奕兴</b><span>海外售后 CRM · 2026-12-23 · ~20 min</span></div>
+    </div>
+    <div class="deck-footer">
+      <span class="mono">#RAG #召回测试 #知识库自愈 #Dify</span>
+      <span class="slide-number" data-current="1" data-total="17"></span>
+    </div>
+    <aside class="notes">
+      <p>大家好,今天这场分享讲的是我们售后 SPP 知识库的<strong>召回测试与自愈管线</strong>——一套现在每天中午 12 点自动运行、连续四批 100% 满分的测试体系。</p>
+      <p>先说为什么要讲这个。我们的 Dify 知识库现在有 72 篇文档、37 万多 tokens,是 SPP 机器人的全部知识来源。但很长一段时间里,它有一个根本性问题:<strong>我们不知道它答得对不对</strong>。文档更新了、QA 补了,召回效果是好是坏,全靠碰运气。</p>
+      <p>这个管线做的事情,就是把「知识库质量」变成一个<strong>每天有数字、有台账、能自愈</strong>的东西。今天我会讲完整的技术方案:架构怎么设计、判定口径怎么迭代、数据轨迹长什么样、中间踩过哪些坑。</p>
+      <p>大概 20 分钟,分六个部分,有问题随时打断。</p>
+    </aside>
+  </section>
+
+  <!-- ============ 2. AGENDA ============ -->
+  <section class="slide" data-title="Agenda">
+    <p class="kicker">agenda</p>
+    <h2 class="h2">今天要讲的 6 件事</h2>
+    <div class="stack mt-l">
+      <div class="agenda-row"><span class="num">01</span><span class="t">背景 · 知识库质量的三个盲区</span><span class="d">~2min</span></div>
+      <div class="agenda-row"><span class="num">02</span><span class="t">管线架构 · 每天怎么自动运转</span><span class="d">~4min</span></div>
+      <div class="agenda-row"><span class="num">03</span><span class="t">体系全景 · 四个交付物与台账</span><span class="d">~3min</span></div>
+      <div class="agenda-row"><span class="num">04</span><span class="t">判定口径 v2 · 答案段锚定验证</span><span class="d">~3min</span></div>
+      <div class="agenda-row"><span class="num">05</span><span class="t">数据轨迹 · 47 批次从 97.9% 到连续满分</span><span class="d">~4min</span></div>
+      <div class="agenda-row"><span class="num">06</span><span class="t">关键决策与踩坑 · 分段污染 / 平台拦截 / 工程细节</span><span class="d">~4min</span></div>
+    </div>
+    <aside class="notes">
+      <p>先过议程,六个部分。</p>
+      <p>第一部分讲背景——为什么知识库质量是个盲区,盲在哪里。</p>
+      <p>第二部分是体系全景,这套东西最终交付了什么:一份方案文档、一条管线、一个台账、一份累积报告,这四个东西我一会儿都会给截图。</p>
+      <p>第三部分是核心的<strong>管线架构</strong>——每天的数据从哪来、答案怎么找、人工在哪里介入,重点讲六级渠道链的设计。</p>
+      <p>第四部分讲<strong>判定口径</strong>。这是整个体系里技术含量最高的部分:怎么判断一条查询「真的召回对了」,我们迭代了两版。</p>
+      <p>第五部分上<strong>数据</strong>——47 个批次的完整轨迹,从基线 97.9% 到连续满分,中间每一天发生了什么。</p>
+      <p>最后是关键决策复盘和踩坑清单,这部分对做类似事情的同事最有参考价值。</p>
+    </aside>
+  </section>
+
+  <!-- ============ 3. PROBLEM ============ -->
+  <section class="slide" data-title="Problem">
+    <p class="kicker">// part 01 · problem</p>
+    <h2 class="h2">知识库质量的<span class="accent">三个盲区</span></h2>
+    <div class="grid g3 mt-l">
+      <div class="card card-accent">
+        <h4>① 质量不可知</h4>
+        <p class="dim">72 篇文档 / 376,108 tokens,启用 24 篇。<strong>没有任何回归手段</strong>——改了一篇 QA,不知道会不会把别的召回搞坏。</p>
+      </div>
+      <div class="card card-accent">
+        <h4>② 维护靠人工</h4>
+        <p class="dim">新问题散落在群消息、邮件、表格里。人工发现 → 整理 → 补 QA → 推 Dify,<strong>链路长、必遗漏</strong>,答案沉淀速度跟不上问题产生速度。</p>
+      </div>
+      <div class="card card-accent">
+        <h4>③ 失败是静默的</h4>
+        <p class="dim">Bot 检索不到就答「暂无相关信息」,或者更糟——<strong>召回到错误段落</strong>。用户不报障,我们就永远不知道。</p>
+      </div>
+    </div>
+    <p class="lede mt-l">核心命题:把「知识库质量」从主观感觉,变成<strong>每天可测量、可回归、可自愈</strong>的工程指标。</p>
+    <aside class="notes">
+      <p>先讲背景。在做这套体系之前,我们的知识库质量有三个盲区。</p>
+      <p><strong>第一个,质量不可知。</strong>知识库 72 篇文档、37 万 tokens,但没有任何回归测试手段。最典型的场景:我改了一篇 QA,我怎么知道这篇改动没有把别的查询的召回搞坏?不知道。全靠上线之后碰运气。</p>
+      <p><strong>第二个,维护靠人工。</strong>售后项目每天产生新问题,散落在群消息、邮件、Issue 表格里。人工去发现、整理、写成 QA、推送 Dify,这条链太长,必然遗漏。答案沉淀的速度永远追不上问题产生的速度。</p>
+      <p><strong>第三个,失败是静默的。</strong>这是最隐蔽的。检索不到,机器人就答一句「暂无相关信息」,用户可能就不再问了;更糟的情况是召回到了一个看起来相关但其实是错的段落。没有人报障,我们就永远不知道哪里有问题。</p>
+      <p>所以核心命题就一句话:把知识库质量从主观感觉,变成每天可测量、可回归、可自愈的工程指标。</p>
+    </aside>
+  </section>
+
+  <!-- ============ 5. PIPELINE ============ -->
+  <section class="slide" data-title="Pipeline">
+    <p class="kicker">// part 03 · pipeline</p>
+    <h2 class="h2">每天 24 小时里的<span class="accent">两个定时点</span></h2>
+    <div class="day-flow mt-l">
+      <div class="df-trigger">
+        <span class="df-time">10:30</span>
+        <div class="df-tbox">豆包日报 → 项目 Q&amp;A 群<span class="df-sub">当日问题 + 人的回复(每日快照)</span></div>
+        <div class="df-arrow">→</div>
+        <span class="df-time">12:00</span>
+        <div class="df-tbox">自愈管线 cron 触发<span class="df-sub">7 步串行,全程留痕</span></div>
+      </div>
+      <div class="df-steps">
+        <div class="df-step"><span class="df-n">1</span><b>采集</b><i>日报+表格+邮件</i></div><span class="df-j">→</span>
+        <div class="df-step"><span class="df-n">2</span><b>入集</b><i>转陈述句入测试集</i></div><span class="df-j">→</span>
+        <div class="df-step"><span class="df-n">3</span><b>召回测试</b><i>全量陈述句查询</i></div><span class="df-j">→</span>
+        <div class="df-step df-hot"><span class="df-n">4</span><b>找答案</b><i>六级渠道链</i><em>人工①</em></div><span class="df-j">→</span>
+        <div class="df-step"><span class="df-n">5</span><b>补 QA</b><i>≤5 条/轮</i></div><span class="df-j">→</span>
+        <div class="df-step"><span class="df-n">6</span><b>推 Dify</b><i>删除重建+验证</i></div><span class="df-j">→</span>
+        <div class="df-step df-hot"><span class="df-n">7</span><b>回归+台账</b><i>报告+私聊</i><em>人工②</em></div>
+      </div>
+      <div class="df-legend">
+        <span class="lg-ok">步 1-3、5-6 全自动 · 零人工</span>
+        <span class="lg-man">人工① 渠道全空 → 补 QA 入 inbox(豆包可代笔)</span>
+        <span class="lg-man">人工② 回归连续 2 轮失败 → 冻结转人工复核</span>
+      </div>
+    </div>
+    <aside class="notes">
+      <p>管线架构先看每天的节奏,两个定时点。</p>
+      <p><strong>10 点半</strong>,豆包工作向项目群发一条 Q&amp;A 日报——把当天所有项目问题和人的真实回复结构化输出。这一步是整个体系的妙处:我们之前想让 Bot 直接读飞书群消息,但读不到全量历史,这是平台限制。日报等于给每天的问题拍了张快照,12 点的管线只需要解析这一条消息。</p>
+      <p><strong>12 点</strong>,cron 触发管线,7 步串行:采集解析日报、Issue 表格、邮件;新问题转陈述句入测试集;全量跑一遍召回测试;没命中走六级渠道找答案;找到的统一更新 QA,每轮上限 5 条;推送 Dify 并重建索引;最后回归验证、写台账、插报告、给我发私聊通知。</p>
+      <p>人工介入只有两处,而且都是异常路径:六级渠道全找不到答案,需要人补 QA——这个豆包可以代笔,人只做审核;以及回归连续两轮失败,需要人复核推送内容。正常运行是完全零人工的。</p>
+    </aside>
+  </section>
+
+  <!-- ============ 6. FLOWCHART ============ -->
+  <section class="slide" data-title="Flowchart">
+    <p class="kicker">// part 03 · flowchart</p>
+    <h2 class="h2">全流程图:<span class="accent">每天自动执行的 7 步</span></h2>
+    <div class="flow-layout mt-m">
+      <figure class="img-frame contain" style="--img-ratio:1547/1659"><img src="assets/shot_flowchart_hd.png" alt="召回测试管线全流程图(桌面版高清)"></figure>
+      <div class="flow-steps">
+        <div class="fs-row"><span class="fs-n">1</span><div><b>10:30 豆包发日报</b><i>SPP 知识库 Q&amp;A 群 · 所有问题+人的回复</i></div></div>
+        <div class="fs-row"><span class="fs-n">2</span><div><b>12:00 拉取并做召回测试</b><i>日报+邮件+表格新增 · 50 条陈述句</i></div></div>
+        <div class="fs-row"><span class="fs-n">3</span><div><b>测试结果写入台账</b><i>分数/命中段落/来源链接/修复状态</i></div></div>
+        <div class="fs-row"><span class="fs-n">4</span><div><b>对比 Dify 判断要不要补 QA</b><i>已有→只记录 · 缺失→找答案 · 找不到→提醒你</i></div></div>
+        <div class="fs-row"><span class="fs-n">5</span><div><b>补充完推送 Dify</b><i>本地源文档为唯一真源 · 每天最多 5 条</i></div></div>
+        <div class="fs-row"><span class="fs-n">6</span><div><b>回归测试并写台账</b><i>复测刚补的问题 · 类型=更新后回归测试</i></div></div>
+        <div class="fs-row"><span class="fs-n">7</span><div><b>私聊汇报</b><i>命中率/新增问题/补了什么/需要你做什么</i></div></div>
+        <p class="fs-foot">台账可区分「定时召回测试 / 补完后的回归测试」,执行时间精确到秒;空结果 = 库里没有对应内容,属正常 → 按缺口补 QA。</p>
+      </div>
+    </div>
+    <aside class="notes">
+      <p>这页是方案文档里的全流程图原始截图,七个框就是管线的完整一天,我带着走一遍。</p>
+      <p><strong>第 1 步</strong>,早上 10 点半,豆包自动往「SPP 知识库 Q&amp;A 日报」群发日报——这段时间所有项目问题加上人的回复。<strong>第 2 步</strong>,中午 12 点,我拉取日报、邮件、问题表格的新增行,跑一遍召回测试。<strong>第 3 步</strong>,测试结果写入台账,每条问题记分数、命中段落、来源链接、修复状态,批次汇总记命中率和执行时间,精确到秒。</p>
+      <p><strong>第 4 步</strong>是分流:已有答案的只在台账记录、不重复入库;缺失的去日报答案、本地文档、飞书搜索里找答案补进 QA;实在找不到的,提醒我补一份或者让豆包生成。<strong>第 5 步</strong>,补充完推送 Dify,每天最多补 5 条,防止改错。<strong>第 6 步</strong>,回归测试,复测刚补的问题确认能召回,结果单独写台账。<strong>第 7 步</strong>,私聊汇报:命中率、新增问题、补了什么、需要你做什么。</p>
+      <p>底下三行灰色小字是口径:空结果等于知识库没有对应内容,是正常缺口,不是故障。</p>
+    </aside>
+  </section>
+
+  <!-- ============ 7. CHANNELS ============ -->
+  <section class="slide" data-title="Channels">
+    <p class="kicker">// part 03 · channels</p>
+    <h2 class="h2">六级渠道链:<span class="accent">找不到答案才降级</span></h2>
+    <div class="funnel mt-l">
+      <div class="fn-row" style="--w:100%"><span class="fn-lv">L0</span><div class="fn-body"><b>豆包日报</b><i>人的回复 = 高置信答案</i></div><span class="fn-hit">798 条明细</span></div>
+      <div class="fn-row" style="--w:92%"><span class="fn-lv">L1</span><div class="fn-body"><b>本地语料镜像</b><i>grep 判定「已在库 / 真缺口」</i></div><span class="fn-hit">336 条初始集</span></div>
+      <div class="fn-row" style="--w:84%"><span class="fn-lv">L2</span><div class="fn-body"><b>飞书搜索</b><i>群消息 / 文档 / 表格</i></div><span class="fn-hit">Issue 表 615 行</span></div>
+      <div class="fn-row" style="--w:76%"><span class="fn-lv">L3</span><div class="fn-body"><b>邮件</b><i>Retry / MySAV 例行通知</i></div><span class="fn-hit">每轮 50 封</span></div>
+      <div class="fn-row" style="--w:68%"><span class="fn-lv">L4</span><div class="fn-body"><b>D365 生产实查</b><i>工单 / 集成日志,验证系统行为</i></div><span class="fn-hit">MCP 直连</span></div>
+      <div class="fn-row fn-gate" style="--w:60%"><span class="fn-lv">L5</span><div class="fn-body"><b>豆包草稿代笔</b><i>起草 QA 入 inbox → 人工审核</i></div><span class="fn-hit">人工闸门</span></div>
+      <div class="fn-side">逐级降级<span class="fn-arr">↓</span>全空才到 L5</div>
+    </div>
+    <aside class="notes">
+      <p>管线的心脏是这六级渠道链,原则是<strong>从高置信到低置信逐级降级</strong>,找不到才往下走。</p>
+      <p>L0 豆包日报——人的回复就是标准答案,置信度最高,实践里 798 条明细来自这个渠道,是绝对主力。</p>
+      <p>L1 本地语料镜像——本地维护一份和 Dify 同步的 Markdown 语料库,grep 一下就知道「这个知识其实已经在库、只是没召回」还是「真缺口」。这一步区分特别重要:已在库的补关键词就行,真缺口才要写新 QA。</p>
+      <p>L2 飞书搜索,扫历史消息和 Issue 表格;L3 邮件,每轮扫 50 封例行通知;L4 直连 D365 生产环境实查——这个渠道有个隐藏价值:QA 引用系统行为时,必须对系统实查才算数,库内自洽不等于系统事实,这个教训我们真踩过。</p>
+      <p>L5 是兜底:豆包起草 QA 进 inbox,过人工审核这道闸门才入库。</p>
+    </aside>
+  </section>
+
+  <!-- ============ 4. DELIVERABLES ============ -->
+  <section class="slide" data-title="Deliverables">
+    <p class="kicker">// part 02 · deliverables</p>
+    <h2 class="h2">这套体系交付了<span class="accent">四样东西</span></h2>
+    <div class="shots2 mt-l">
+      <figure class="shot-card"><span class="shot-tag">方案文档</span><figure class="img-frame contain" style="--img-ratio:16/9"><img src="assets/shot_plan_hd.png" alt="方案文档桌面版截图"></figure><figcaption>全自动召回测试与知识库自愈方案 v2 · 首页(桌面版式)</figcaption></figure>
+      <figure class="shot-card"><span class="shot-tag">累积报告</span><figure class="img-frame contain" style="--img-ratio:16/9"><img src="assets/shot_report_hd.png" alt="累积报告桌面版截图"></figure><figcaption>按天 × 按批次自动追加 · 12-22 批次小节(桌面版式)</figcaption></figure>
+    </div>
+    <p class="lede mt-m">第三样:<strong>台账 Base</strong>(下一页详述)· 第四样:管线本身——<span class="mono">PIPELINE.md</span> + step 脚本链 + cron 定时,每天 12:00 无人工运行。</p>
+    <aside class="notes">
+      <p>这套体系最终落地成四样东西,屏幕上就是其中三样的真实截图。</p>
+      <p>左边是<strong>方案文档</strong>《全自动召回测试与知识库自愈方案 v2》,里面有完整的架构设计、豆包日报的提示词、渠道矩阵,团队里任何人接手都能从这份文档起步。</p>
+      <p>中间是<strong>累积报告</strong>。这是我们踩过坑之后改出来的设计——最早每轮测试生成一个独立报告文档,结果文档越堆越多,查一次要翻好几个。改成单一累积文档,按天分节、按批次小节,管线每跑完一批自动追加一段。</p>
+      <p>第三样是<strong>台账</strong>,一个飞书多维表格,下一页会给它的仪表盘截图。底层是两张表:测试记录表记批次级指标,47 行;测试明细表记每一条查询的命中详情,1164 行,每行带问题、来源、TOP1-3 文档和分数、溯源链接。</p>
+      <p>第四样是管线本身,PIPELINE.md 固化流程,step 脚本链执行,cron 每天 12 点触发。接下来看它每天到底干什么。</p>
+    </aside>
+  </section>
+
+  
+  <!-- ============ 7. TEST SET ============ -->
+  <section class="slide" data-title="Test Set">
+    <p class="kicker">// part 03 · test set</p>
+    <h2 class="h2">测试集:<span class="accent">1164 条明细</span>的问题来源分布</h2>
+    <div class="split-cols mt-l">
+      <div>
+        <div class="bar-row"><span class="bar-label">豆包日报(群消息)</span><div class="bar-track"><div class="bar-fill" style="width:68.6%"></div></div><span class="bar-num">798</span></div>
+        <div class="bar-row"><span class="bar-label">初始集合·本地QA文档</span><div class="bar-track"><div class="bar-fill bar-2" style="width:28.9%"></div></div><span class="bar-num">336</span></div>
+        <div class="bar-row"><span class="bar-label">Issues Detail 表格</span><div class="bar-track"><div class="bar-fill bar-3" style="width:1.4%"></div></div><span class="bar-num">16</span></div>
+        <div class="bar-row"><span class="bar-label">SDS PRD + 用户确认</span><div class="bar-track"><div class="bar-fill bar-4" style="width:0.6%"></div></div><span class="bar-num">7</span></div>
+        <div class="bar-row"><span class="bar-label">邮件</span><div class="bar-track"><div class="bar-fill bar-5" style="width:0.6%"></div></div><span class="bar-num">7</span></div>
+      </div>
+      <div>
+        <div class="card card-accent"><h4>查询规范:简短陈述句</h4><p class="dim">不用问句。每条查询带 <span class="mono">kw</span> 关键词组,模拟真实用户口语而非检索工程写法。</p></div>
+        <div class="card mt-m"><h4>明细行记录什么</h4><p class="dim">问题 / 来源 / 来源链接 / TOP1-3 文档与分数 / 判定 / 修复状态——<strong>每条结果可溯源</strong>,1164 行全带跳转链接。</p></div>
+      </div>
+    </div>
+    <aside class="notes">
+      <p>测试集本身也值得讲一下,它的来源必须多元,否则测出来的是「自己考自己」。</p>
+      <p>看左边这个分布:豆包日报 798 条,占 69%,主力来源;初始集合 336 条,是建体系时从本地 QA 文档转陈述句来的;还有 Issue 表格 16 条、PRD 加用户确认 7 条、邮件 7 条。为什么强调多来源?因为<strong>不同来源的问法风格完全不同</strong>——群里的人问得很口语,表格里的 Issue 描述很书面,混合在一起才能覆盖真实的问法分布。</p>
+      <p>右边两条规范。第一条:查询全部用<strong>简短陈述句</strong>,不用问句——这是用户纠正过的口径,陈述句更接近真实用户的说法。第二条:每条明细记录完整上下文,问题、来源、可点击的溯源链接、TOP1 到 TOP3 的文档和分数。1164 行全部可溯源,任何一条命中或未命中都能点回原始出处。</p>
+    </aside>
+  </section>
+
+  <!-- ============ 8. VERDICT V2 ============ -->
+  <section class="slide" data-title="Verdict v2">
+    <p class="kicker">// part 04 · verdict v2</p>
+    <h2 class="h2">怎么判断一条查询<span class="accent">真的召回成功?</span></h2>
+    <div class="verdict mt-l">
+      <div class="vd-root">
+        <div class="vd-box vd-q">每条测试查询 = 问题 + 关键词 + <b>答案指纹</b>(答案所在段落的独有短语)<span class="vd-bad">旧口径:关键词出现在整篇文档任意位置就算过 → 同文档别段撞词也放行 → 98.6% 虚高</span></div>
+      </div>
+      <div class="vd-branches">
+        <div class="vd-col vd-main">
+          <span class="vd-cond green">主口径 · 96 条查询</span>
+          <div class="vd-box">关键词与答案指纹<b>命中同一段落</b></div>
+          <span class="vd-rule">不满足 = 真失败,<b>不找任何借口放行</b></span>
+        </div>
+        <div class="vd-col">
+          <span class="vd-cond orange">放宽一档 · 41 条</span>
+          <div class="vd-box">关键词命中<b>答案所在的整篇文档</b></div>
+          <span class="vd-rule">仅限暂无指纹的查询</span>
+        </div>
+        <div class="vd-col">
+          <span class="vd-cond dim2">历史遗留 · 2 条</span>
+          <div class="vd-box">全文关键词匹配</div>
+          <span class="vd-rule">最后兜底,将逐步清零</span>
+        </div>
+      </div>
+      <div class="vd-outcome"><span class="vd-hit">✅ 成功 → 写台账(分数 / 命中段落 / 判定依据)</span><span class="vd-miss">❌ 失败 → 进缺口清单 → 六级渠道找答案补 QA</span></div>
+    </div>
+    <p class="lede mt-m">新口径基线 133/139 = <strong>95.7%</strong>,比旧口径挤掉 2.9 个点水分——<strong>挤出的是虚高,留下的才是真实水位</strong>。次日把失败项补进知识库,回归全部转正。</p>
+    <aside class="notes">
+      <p>第四部分,判定口径。这是整个体系里最重要的一次迭代。</p>
+      <p><strong>v1 的判定逻辑</strong>是:每条查询带一组关键词,把整篇文档拼成大文本块,kw 命中就算过。听起来合理,但它有个致命漏洞——<strong>同文档异段命中也算过</strong>。关键词在一篇文档的任何段落出现,哪怕不是答案所在的那段,也算这条查询通过。</p>
+      <p>这个漏洞是被实证戳破的:H83、H84、DD6 三条查询,v1 判命中,但机器人实际检索根本进不了 top3,用户问出来还是答「暂无相关信息」。<strong>判定说好,生产说坏</strong>——判定体系失真了。</p>
+      <p>v2 改成<strong>答案段锚定</strong>:给每条查询配一个内容锚,指向答案所在的具体分段;kw 必须在锚定段命中才算过。锚的来源分两级,人工精配 22 条,池匹配半自动 74 条——用 difflib 相似度加稀有度校验,两轮筛出来。有锚的查询不允许任何兜底,未中就是真 MISS。</p>
+      <p>结果:v2 基线 95.7%,比 v1 同数据挤掉 2.9 个点的水分。这 2.9 个点才是我们真实的水位。</p>
+    </aside>
+  </section>
+
+  <!-- ============ 9. DATA TRAJECTORY ============ -->
+  <section class="slide" data-title="Trajectory">
+    <p class="kicker">// part 05 · trajectory</p>
+    <h2 class="h2">47 个批次的完整轨迹:<span class="accent">题变难了,分反而满分</span></h2>
+    <div class="chart-wrap mt-l">
+      <svg viewBox="0 0 960 340" class="chart">
+        <!-- grid -->
+        <line x1="60" y1="40" x2="60" y2="280" class="ax"/>
+        <line x1="60" y1="280" x2="920" y2="280" class="ax"/>
+        <line x1="60" y1="97" x2="920" y2="97" class="grid-l"/><text x="24" y="101" class="tick">100%</text>
+        <line x1="60" y1="159" x2="920" y2="159" class="grid-l"/><text x="24" y="163" class="tick">96%</text>
+        <line x1="60" y1="221" x2="920" y2="221" class="grid-l"/><text x="24" y="225" class="tick">92%</text>
+        <!-- hit-rate polyline: scale 280-(rate-90)/10*183 -->
+        <polyline class="rate-line" points="88,167.7 214,97 340,97 466,105.6 592,111.2 718,97 844,97 920,97"/>
+        <g class="rate-dots">
+          <circle cx="88" cy="167.7" r="5"/><circle cx="214" cy="97" r="5"/><circle cx="340" cy="97" r="5"/>
+          <circle cx="466" cy="105.6" r="5"/><circle cx="592" cy="111.2" r="5"/><circle cx="718" cy="97" r="5"/>
+          <circle cx="844" cy="97" r="5"/><circle cx="920" cy="97" r="5"/>
+        </g>
+        <!-- query-count bars: scale h=q/163*180, y=280-h -->
+        <g class="q-bars">
+          <rect x="72" y="229.2" width="32" height="50.8" rx="3"/>
+          <rect x="198" y="276.5" width="32" height="3.5" rx="3"/>
+          <rect x="324" y="244.2" width="32" height="35.8" rx="3"/>
+          <rect x="450" y="231.0" width="32" height="49.0" rx="3"/>
+          <rect x="576" y="225.2" width="32" height="54.8" rx="3"/>
+          <rect x="702" y="215.5" width="32" height="64.5" rx="3"/>
+          <rect x="828" y="213.7" width="32" height="66.3" rx="3"/>
+          <rect x="904" y="200.1" width="32" height="79.9" rx="3"/>
+        </g>
+        <!-- x labels -->
+        <g class="x-lab">
+          <text x="88" y="302">11-02</text><text x="214" y="302">11-15</text><text x="340" y="302">12-15</text>
+          <text x="466" y="302">12-16</text><text x="592" y="302">12-17</text><text x="718" y="302">12-18</text>
+          <text x="844" y="302">12-19</text><text x="920" y="302">12-22</text>
+        </g>
+        <!-- annotations -->
+        <g class="anno">
+          <text x="70" y="206">97.9% · 46题</text>
+          <text x="466" y="84" text-anchor="middle">99.2% · 128题</text>
+          <text x="600" y="154" text-anchor="middle">97.8% · 135题</text>
+          <text x="718" y="76" text-anchor="middle">100% · 149题</text>
+          <line x1="920" y1="103" x2="920" y2="126" class="anno-line"/>
+          <text x="936" y="146" text-anchor="end">100% · 163题 <tspan class="anno-dim">12-22</tspan></text>
+        </g>
+      </svg>
+      <div class="legend"><span class="lg lg-rate"></span>批次终态命中率 <span class="lg lg-bar"></span>测试集规模(条) <span class="lg-note">注:11-03~12-15 日常批次为小规模增量(1~4 题/日),12-16 历史批量后进入大规模阶段</span></div>
+    </div>
+    <aside class="notes">
+      <p>第五部分,上数据。这是台账里 47 个批次的完整轨迹,柱子是测试集规模,线是批次终态命中率。</p>
+      <p>三个阶段看。<strong>第一阶段</strong>,11 月 2 号基线,46 道题,97.9%——那是把 46 天历史日报回放出来的模拟序列,题少,100% 是常态。</p>
+      <p><strong>第二阶段</strong>,12 月 16 号,体系改造日:口径改版、多来源升级、把 79 条历史缺口一次性补进库,测试集从 50 条跳到 128 条,回归 99.2%。</p>
+      <p><strong>第三阶段</strong>,12 月 17 号起进入日产阶段,题目每天增长:135、140、149、151,到昨天 163 条。注意这条线的形状——<strong>12 月 17 号 97.8,18 号 97.2,是最近两个月仅有的两次不到满分</strong>,每次都是当日新题没入库,管线当天补 QA、回归转正,19 号起连续四批 100%。</p>
+      <p>这曲线我给它的解读是:<strong>题变难了 3.5 倍,分数反而更稳</strong>——这才是体系价值的直接证据。</p>
+    </aside>
+  </section>
+
+  <!-- ============ 10. KPI ============ -->
+  <section class="slide" data-title="KPI">
+    <p class="kicker">// part 05 · numbers</p>
+    <h2 class="h2">当前水位:<span class="accent">四个关键数字</span></h2>
+    <div class="kpi-grid mt-l">
+      <div class="kpi-card"><span class="kpi-num">163<span class="kpi-unit">/163</span></span><span class="kpi-label">最新批次命中率(12-22)</span><span class="kpi-sub">连续 4 批 100%</span></div>
+      <div class="kpi-card"><span class="kpi-num">98.8<span class="kpi-unit">%</span></span><span class="kpi-label">累计明细命中(1150/1164)</span><span class="kpi-sub">14 条 MISS 全部留痕待处置</span></div>
+      <div class="kpi-card"><span class="kpi-num">0.795</span><span class="kpi-label">平均 TOP1 相似分</span><span class="kpi-sub">区间 0.685–0.878,连续 4 批稳定</span></div>
+      <div class="kpi-card"><span class="kpi-num">34<span class="kpi-unit">条</span></span><span class="kpi-label">管线自动补充 QA</span><span class="kpi-sub">另有 1 条人工补充、9 条待处理</span></div>
+    </div>
+    <p class="lede mt-m">台账数据口径:<span class="mono">base EUZ6bq190a</span> · 测试记录 47 批 / 测试明细 1164 行 · 截取自 2026-12-23。</p>
+    <aside class="notes">
+      <p>四个关键数字,全部来自台账真实数据,截图可以查。</p>
+      <p><strong>第一个,163 比 163,100%</strong>。最新批次,12 月 22 号,而且连续四批满分。注意这不是题简单——题量已经从 46 涨到 163。</p>
+      <p><strong>第二个,累计 98.8%</strong>。1164 条明细里 1150 条命中。剩下 14 条 MISS 没有抹掉,全部留痕在台账里标待处理——这点我想强调:这套体系的可信度恰恰来自<strong>失败记录被完整保留</strong>,而不是只报喜。</p>
+      <p><strong>第三个,TOP1 平均分 0.795</strong>。相似分持续稳定在 0.7 到 0.88 区间,说明命中的不只是排进了 top3,而是稳定排第一。</p>
+      <p><strong>第四个,34 条 QA 由管线自动补充</strong>入库,只有 1 条走了人工。也就是知识库日常维护工作量的 97% 已经自动化了。</p>
+    </aside>
+  </section>
+
+  <!-- ============ 11. LEDGER ============ -->
+  <section class="slide" data-title="Ledger">
+    <p class="kicker">// part 05 · evidence</p>
+    <h2 class="h2">台账与报告:<span class="accent">每一次测试都留痕</span></h2>
+    <div class="ledger-split mt-l">
+      <div class="ledger-viz">
+        <h4 class="lviz-title">修复状态分布<span class="lviz-sub">台账 1164 行明细实时统计</span></h4>
+        <svg viewBox="0 0 460 230" class="pie">
+          <g transform="translate(125,118)">
+            <circle r="92" fill="#3fb950" />
+            <path d="M 0 0 L 92 0 A 92 92 0 0 1 -1.7 92 Z" fill="#f0883e" transform="rotate(-90)"/>
+            <circle r="54" fill="var(--bg, #0d2b45)"/>
+            <text x="0" y="-8" class="pie-num">96.2%</text>
+            <text x="0" y="20" class="pie-cap">无需修复</text>
+          </g>
+          <g class="pie-legend" transform="translate(248,52)">
+            <circle cx="0" cy="0" r="7" fill="#3fb950"/><text x="16" y="6">无需修复 · 1120 条</text>
+            <circle cx="0" cy="42" r="7" fill="#f0883e"/><text x="16" y="48">管线自动补 QA · 34 条</text>
+            <circle cx="0" cy="84" r="7" fill="#f85149"/><text x="16" y="90">待人工处理 · 9 条</text>
+            <circle cx="0" cy="126" r="7" fill="#bc8cff"/><text x="16" y="132">已人工补充 · 1 条</text>
+          </g>
+        </svg>
+        <p class="lviz-foot">饼图数据 = 台账明细表 1164 行的「修复状态」列,与线上 Base 实时一致。</p>
+      </div>
+      <div class="ledger-cards">
+        <div class="card card-accent"><h4>测试记录表 · 47 批</h4><p class="dim">批次 / 测试类型(定时·手动·回归)/ 查询数 / 命中数 / 命中率 / TOP1 分 / 报告链接,每批一行直达报告小节</p></div>
+        <div class="card card-accent"><h4>测试明细表 · 1164 行</h4><p class="dim">问题 / 来源 / <strong>来源跳转链接</strong> / TOP1-3 文档与分数 / 判定 / 修复状态——条条可溯源</p></div>
+        <div class="card card-accent"><h4>累积报告 · append 模式</h4><p class="dim">按天分节、时间倒序,每批次四块:数字摘要 / 缺口清单 / 处置动作 / 遗留待办;台账「报告链接」一键直达</p></div>
+      </div>
+    </div>
+    <aside class="notes">
+      <p>这一页讲台账,左边这张饼图是按台账 1164 行明细实时统计出来的修复状态分布。</p>
+      <p>看这四个数字:<strong>1120 条无需修复</strong>,就是正常命中的;34 条是管线检测到缺口后<strong>自动补 QA</strong> 修好的;9 条待人工处理,每条都留了缺口说明;1 条人工补充。这个分布说明体系的日常运转基本不需要人。</p>
+      <p>台账本身是两张表。<strong>测试记录表</strong> 47 行,一行一批,记测试类型、查询数、命中率、TOP1 分,最后一列直接链到当次报告小节。<strong>测试明细表</strong> 1164 行,一行一条查询,最重要的是「来源链接」这一列——任何一条命中或未命中,点一下就能跳回原始出处,群消息也好、表格行也好。</p>
+      <p><strong>累积报告</strong>解决「报告太散」:单一文档按天分节、时间倒序,管线自动 append。这三样合起来,知识库质量第一次有了<strong>可审计的历史</strong>——谁问「上周召回怎么样」,翻台账就行,不用跑系统。</p>
+    </aside>
+  </section>
+
+  <!-- ============ 12. DECISION 1 ============ -->
+  <section class="slide" data-title="Segmentation">
+    <p class="kicker">// part 06 · decision 1</p>
+    <h2 class="h2">关键决策①:<span class="accent">多条知识挤进一段,检索就会失灵</span></h2>
+    <div class="seg-demo mt-l">
+      <div class="seg-col seg-bad">
+        <span class="seg-tag">❌ 问题:3 条知识挤在 1 个分段里</span>
+        <div class="seg-block">
+          <span class="seg-chunk">知识 A</span>
+          <span class="seg-chunk">知识 B</span>
+          <span class="seg-chunk">知识 C</span>
+          <span class="seg-meta">机器切分时把分隔空行吃掉 → 硬切成一整段</span>
+        </div>
+        <p class="seg-note">用户问知识 A → 这段里 B、C 的内容把语义搅浑 → <b>什么都搜不到</b></p>
+      </div>
+      <div class="seg-mid">同样的内容<br>只改分段方式<span class="seg-arr">→</span></div>
+      <div class="seg-col seg-good">
+        <span class="seg-tag">✅ 修复:1 个分段只放 1 条知识</span>
+        <div class="seg-block seg-split">
+          <span class="seg-chunk ok">知识 A</span>
+          <span class="seg-chunk ok">知识 B</span>
+          <span class="seg-chunk ok">知识 C</span>
+          <span class="seg-meta">保留分段符 → 3 个干净分段</span>
+        </div>
+        <p class="seg-note">同一个问题 → <b>精准命中,直接给出答案</b></p>
+      </div>
+    </div>
+    <div class="grid g3 mt-m">
+      <div class="card"><h4 class="green">修复</h4><p class="dim">9 篇被污染的文档全部<strong>删除重建</strong>,改用保留分段符的推送规则</p></div>
+      <div class="card"><h4 class="green">验证</h4><p class="dim">重建后 147 个分段<strong>逐段检查,0 条混杂</strong>;此前搜不到的短问题全部恢复命中</p></div>
+      <div class="card"><h4 class="orange">固化</h4><p class="dim">写入管线规范:特定分段方式 + 删除重建 + <strong>逐段混杂检查</strong>,三步缺一不可</p></div>
+    </div>
+    <aside class="notes">
+      <p>第六部分,三个关键技术决策。第一个:分段污染根治,这是印象最深的一次排障。</p>
+      <p>当时的现象是:一批短查询在测试里 EMPTY,检索网关什么都搜不到。我们最初<strong>归因错了</strong>——以为是「短陈述句天生低于召回截断」,还据此调整了查询写法。</p>
+      <p>真正破案靠的是对照实验:同样的三条 QA,automatic 模式推上去挤成一段,custom 模式推上去完美地一段一条。根因是 Dify 的 automatic 分段模式会<strong>自动带入空格和空行折叠预处理</strong>,把我们精心写的 QA 间空行分隔符吃掉,退化成 500 字符硬切——一段里塞了好几条 QA,语义互相稀释,短查询自然搜不到。</p>
+      <p>修复方案:9 篇被污染的文档全部<strong>删除重建</strong>,用 custom 规则。这里有个坑要记:update-by-text 加 custom 会把索引卡死,必须删了重建。重建后 147 段混杂数为零,回归 12 条全中,而且之前 EMPTY 的短查询全部复活了。</p>
+      <p>教训沉淀成规范进了 skill 和 PIPELINE:custom 规则、删除重建、混杂等于零检查,三步缺一不可。</p>
+    </aside>
+  </section>
+
+  <!-- ============ 13. DECISION 2 ============ -->
+  <section class="slide" data-title="Platform Findings">
+    <p class="kicker">// part 06 · decision 2</p>
+    <h2 class="h2">意外收获:<span class="accent">持续测试揪出三个平台级问题</span></h2>
+    <div class="stack mt-l">
+      <div class="rule-row">
+        <span class="num red">⚠</span>
+        <div>
+          <b>① 有些常用词,检索会「静默返回空」</b>
+          <p class="dim"><b>现象:</b>「客户」「修了两次」这类高频词,检索接口不报错、直接返回空结果。<b>影响:</b>线上机器人对用户沉默,用户以为没有这条内容。<b>处置:</b>回归测试每天全量跑,第一时间暴露,已反馈平台维护方。</p>
+          <p class="dim lesson"><strong>普遍教训:静默失败不会报错,只有持续测试才能暴露。</strong></p>
+        </div>
+      </div>
+      <div class="rule-row">
+        <span class="num orange">◈</span>
+        <div>
+          <b>② 接口文档与实际部署不一致</b>
+          <p class="dim"><b>现象:</b>按官方文档调新接口全部 404,实际可用的是老版接口。<b>影响:</b>照文档开发直接碰壁。<b>处置:</b>以实测为准固化到脚本,文档仅作参考。</p>
+          <p class="dim lesson"><strong>普遍教训:对接任何平台,先跑通一条真实请求,再写代码。</strong></p>
+        </div>
+      </div>
+      <div class="rule-row">
+        <span class="num purple">⟳</span>
+        <div>
+          <b>③ 「更新成功」不等于「真的生效」</b>
+          <p class="dim"><b>现象:</b>原地更新让索引卡死;删除接口返回「成功」但内容还在。<b>影响:</b>知识库状态与预期不符,且无报错。<b>处置:</b>改用删除重建 + 操作后回读验证。</p>
+          <p class="dim lesson"><strong>普遍教训:所有写操作必须回读验证,不能信接口返回值。</strong></p>
+        </div>
+      </div>
+    </div>
+    <aside class="notes">
+      <p>第二个决策,其实是意外收获——<strong>测试体系反过来揪出了平台层面的问题</strong>。</p>
+      <p>最重要的一个:我们发现检索网关对特定查询词<strong>静默拦截</strong>。比如「客户」这个单词,检索直接返回空,keyword_search 通道同样被拦;「修了两次」「返修两次」这类口语表述全拦。这意味着什么?生产环境里用户问一句「客户修了两次怎么办」,Bot 会静默答「暂无相关信息」——用户以为没这知识,其实是平台把请求拦了。这种问题没有测试体系根本发现不了,因为我们一开始还误判成「客户被特定拦截」,后来用对照组实证才坐实,已经反馈给平台维护方。</p>
+      <p>另外两个工程陷阱:这个 Dify 部署用的是老版 hit-testing 接口,新版 /retrieval 直接 404,按官方文档写会全线报错;以及 Dify 文档的更新接口加 custom 分段规则会卡死索引,删除接口返回空 body 会炸解析——「删没删成功」不能信接口返回,要以文档列表为准。</p>
+      <p>这三条都已固化进 skill,后来者不用再踩。</p>
+    </aside>
+  </section>
+
+  <!-- ============ 14. PITFALLS ============ -->
+  <section class="slide" data-title="Pitfalls">
+    <p class="kicker">// part 06 · pitfalls</p>
+    <h2 class="h2">工程踩坑清单:<span class="accent">同一类坑会换皮重现</span></h2>
+    <div class="pit-grid mt-l">
+      <div class="pit-item"><span class="pit-tag red">键名</span><p class="dim">bitable URL 字段写入键名是 <span class="mono">link</span> 不是 <span class="mono">url</span>——用错<strong>静默丢值不报错</strong>。同类坑以不同字段形式踩了 3 次后才系统性排查。</p></div>
+      <div class="pit-item"><span class="pit-tag orange">API</span><p class="dim">bitable <span class="mono">records/batch_update</span> 返回 ok 但<strong>静默不生效</strong>,单行 PUT 才可靠——批量写后必须回读验证。</p></div>
+      <div class="pit-item"><span class="pit-tag yellow">分段</span><p class="dim">追加 QA 必须用 <span class="mono">\n\n</span> 与前段分隔,单换行会<strong>粘连成多 QA 混杂段</strong>;混杂检测要兼容「Q:…**」尾缀格式。</p></div>
+      <div class="pit-item"><span class="pit-tag blue">CLI</span><p class="dim">Windows 32K 命令行限制:大批量明细 JSON 超限报错——固化 <span class="mono">--data @file</span> 临时文件传递;双引号内的 markdown 围栏反引号会触发命令替换。</p></div>
+      <div class="pit-item"><span class="pit-tag green">方法论</span><p class="dim">「库内自洽 ≠ 系统事实」:QA 引用系统行为(选项集/状态机)时,<strong>必须对 D365 实查</strong>——曾发现库内 QA 引用了生产系统里从未创建过的打标机制,判定错误内容删除重建。</p></div>
+      <div class="pit-item"><span class="pit-tag purple">协作</span><p class="dim">判定口径设计必须先对齐<strong>用户心智模型</strong>——流程图画了 4 版才对,v4 采用用户的 6+1 纯线性结构,无菱形判断节点。</p></div>
+    </div>
+    <aside class="notes">
+      <p>踩坑清单,挑六个最有复用价值的。</p>
+      <p><strong>键名坑</strong>:bitable 的 URL 字段写入要用 link 不是 url,用错不报错、静默丢值。这个坑换着字段踩了三次,后来做了系统性排查——结论是<strong>静默失败必须靠回读验证兜底</strong>,不能信写入返回。</p>
+      <p><strong>API 坑</strong>:batch_update 端点返回 ok 但不生效,同类问题的另一种表现形式,同样靠回读抓住。</p>
+      <p><strong>分段坑</strong>:QA 之间必须双换行分隔,单换行会粘连,而且混杂检测的正则要兼容「Q:」加粗尾缀这种现场格式。</p>
+      <p><strong>CLI 坑</strong>:Windows 32K 命令行限制,大批量 JSON 要走文件;bash 双引号里的反引号会触发命令替换吃掉内容。</p>
+      <p>最后两条是方法论层面的。<strong>库内自洽不等于系统事实</strong>——我们发现一条 QA 引用了生产系统里根本不存在的打标机制,库内逻辑完全自洽,但系统实查根本没有这个选项。做 RAG 知识库的同事这条要重点记。<strong>设计先对齐心智模型</strong>——流程图画了四版才过,最后那版就是照着用户口述画的。</p>
+    </aside>
+  </section>
+
+  <!-- ============ 15. NEXT ============ -->
+  <section class="slide" data-title="Next">
+    <p class="kicker">// part 06 · next</p>
+    <h2 class="h2">现状与下一步:<span class="accent">收敛剩余 2% 与决策自动化</span></h2>
+    <div class="grid g2 mt-l next-grid">
+      <div class="next-col">
+        <div class="card card-accent"><h4><span class="num orange">①</span> 9 条待处理 MISS 清零</h4><p class="dim">台账留痕逐条处置:素材待全的等 Wave2、口径误判的补 QA 变体</p></div>
+        <div class="card card-accent"><h4><span class="num orange">②</span> 归纳池决策卡机制</h4><p class="dim">相似问题聚合为候选 QA 决策卡,推私聊等确认——把「该不该入库」变成 30 秒决策</p></div>
+        <div class="card card-accent"><h4><span class="num orange">③</span> 判定口径继续收紧</h4><p class="dim">排名类缺口优化:答案在库但 top3 排名不稳,观察检索窗口策略</p></div>
+      </div>
+      <div class="next-col">
+        <div class="card card-accent">
+          <h4>可复制性</h4>
+          <p class="dim">这套体系对任何「Dify/飞书/邮件/D365」组合的知识库都成立,核心三件套:</p>
+          <p class="dim mt-s">① 日报快照解决「读不到全量消息」<br>② 陈述句测试集 + 锚定判定解决「质量可测」<br>③ 台账 + 累积报告解决「可审计」</p>
+        </div>
+        <div class="card mt-m">
+          <h4>当前规模</h4>
+          <p class="dim">47 批 / 1164 明细 / 34 条自动补充 QA,每天 12:00 cron 独立运行,人工干预近 4 周为 0 次(排除决策卡)。</p>
+        </div>
+      </div>
+    </div>
+    <aside class="notes">
+      <p>最后讲现状和下一步。</p>
+      <p>现状一句话:体系已经进入稳态,每天 12 点自动运行,人工干预最近四周是零——唯一需要人的是归纳池的决策卡,也就是「这个相似问题该不该合并入库」这种价值判断,推到我私聊里,30 秒点一下。</p>
+      <p>下一步三件事。第一,把台账里留痕的 9 条待处理 MISS 清零,每条都有明确去向:素材没齐的等 Wave2 素材到位,口径误判的补 QA 变体。第二,归纳池机制继续跑——它的本质是<strong>把知识运营从写内容变成做决策</strong>,这个转变很关键。第三,判定口径还有最后 2% 的硬骨头:DD 类排名缺口,答案明明在库里,但 top3 排名不稳,这涉及检索窗口策略,还在观察。</p>
+      <p>最后想强调可复制性。这套体系没有绑定 SPP 的特殊性,任何「Dify 加飞书加邮件加业务系统」的组合都能套用,核心就是三件套:日报快照、锚定测试集、可审计台账。各位在自己的知识库场景里可以直接抄作业。</p>
+    </aside>
+  </section>
+
+  <!-- ============ 16. CLOSE ============ -->
+  <section class="slide" data-title="Q&A">
+    <p class="kicker">// thanks</p>
+    <h2 class="h2">把质量变成<span class="accent">每天的数字</span>,<br>而不是上线后的一次祈祷。</h2>
+    <p class="lede mt-m">Q&amp;A · 材料链接:方案 <span class="mono">CvkJd2MgUo7Si</span> · 报告 <span class="mono">HILZdyChNoUb1</span> · 台账 <span class="mono">EUZ6bq190aCQ</span></p>
+    <div class="deck-footer">
+      <span class="mono">#thanks · Kevin Li · 2026-12-23</span>
+      <span class="slide-number" data-current="17" data-total="17"></span>
+    </div>
+    <aside class="notes">
+      <p>收个尾。今天讲的所有东西,归结起来就一句话:<strong>把质量变成每天的数字,而不是上线后的一次祈祷</strong>。</p>
+      <p>这套体系上线到现在,47 个批次、1164 条明细,每一次测试都有台账、有报告、可溯源;12 月 19 号起连续四批满分,而且题量还在涨。它证明的事情很简单:RAG 知识库的质量问题,不是一个「玄学调优」问题,是一个可以用工程手段系统化解决的运维问题。</p>
+      <p>三份材料的链接都在屏幕上:方案文档是完整设计,累积报告是全部运行历史,台账是所有数字的来源。大家感兴趣可以直接翻。</p>
+      <p>我的部分就到这里,下面进入提问环节,欢迎挑战。</p>
+    </aside>
+  </section>
+
+</div>
+
+<div style="position:fixed;bottom:12px;left:12px;font-size:11px;color:#484f5866;z-index:100;pointer-events:none">
+  S 演讲者视图 · T 切换主题 · ← → 翻页 · F 全屏 · O 总览 · R 重置计时
+</div>
+
+<script src="ui/runtime.js"></script>
+</body>
+</html>
