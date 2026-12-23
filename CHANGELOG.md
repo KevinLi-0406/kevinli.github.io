@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file.
 
+## 2026-12-23
+
+### 2026-12-23 12:05 (UTC+8)
+- **修改文件**：`Integration/presentations/recall-pipeline-talk/`（新增子项目：index.html、style.css、ui/、assets/、README.md）
+- **变更类型**：新增
+- **变更描述**：新增「召回测试与自愈管线」技术分享幻灯片（17 页 HTML 演示稿，blueprint 蓝图风）——
+  1. 内容结构：背景三盲区 → 管线架构（7 步流程条 + 高清全流程图） → 六级渠道漏斗 → 交付物（方案/累积报告桌面版截图） → 判定口径通俗化决策树 → 47 批次 SVG 轨迹图 → 台账修复状态环形图 → 关键决策与平台问题（现象→影响→处置→普遍教训四段式） → 踩坑清单 → 展望
+  2. 视觉素材：4 张飞书桌面版真实截图（方案文档/累积报告/全流程图/台账仪表盘），PDF 导出后高清渲染
+  3. 演讲支持：每页 150-300 字逐字稿，按 S 进入演讲者视图（当前页/下一页/逐字稿/计时器）
+  4. 自包含：ui/ 目录内联全部样式与运行时，整个文件夹拷贝到任意机器双击 index.html 即可离线演示
+- **影响范围**：Integration/presentations 目录新增子项目；不影响现有页面
+- **关联请求**："把这个html推送到github"
+- **Commit**：`cb449a3` - feat(presentations): 新增召回测试与自愈管线技术分享幻灯片
+
 ## 2026-12-17
 
 ### 2026-12-17 15:45 (UTC+8)
