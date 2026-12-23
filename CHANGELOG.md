@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 ## 2026-12-23
 
+### 2026-12-23 13:25 (UTC+8)
+- **修改文件**：`Integration/presentations/recall-pipeline-talk/index.html`
+- **变更类型**：修复
+- **变更描述**：修正「平台级问题」页（第14页）及演讲备注中 2 处无事实支撑的「已反馈平台维护方」表述，改为「已在管线判定口径与 skill 文档留痕并绕过（验证一律走 semantic 通道），待反馈平台维护方」。事实核对结论：keyword_search 静默返回空问题仅做过内部留痕与绕过，无任何实际反馈动作记录（无邮件/消息/工单），原表述超出事实
+- **影响范围**：仅该幻灯片第 14 页文案与逐字稿，不影响结构与样式
+- **关联请求**："github里面的ppt更新了吗"（用户指出线上版仍为旧表述）
+- **Commit**：`6040de1` - fix(deck): 修正两处无事实支撑的「已反馈平台维护方」表述
+
 ### 2026-12-23 12:05 (UTC+8)
 - **修改文件**：`Integration/presentations/recall-pipeline-talk/`（新增子项目：index.html、style.css、ui/、assets/、README.md）
 - **变更类型**：新增
