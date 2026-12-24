@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## 2026-12-24
+
+### 2026-12-24 11:35 (UTC+8)
+- **修改文件**：`index.html`、`README.md`、`Integration/`（README、d365-log-sync/ 8 个文件、docs/ 5 个文件、feishu-bot/ 3 个文件、wecom-bot/ 3 个文件、presentations/ 3 个文件）、`Tools/ai-test-tool/index.html`、`Tools/b2x-query/index.html`、`Tools/doubao-work-deck/index.html`、`weekly-reports/2026-W38-raw.md`、`weekly-reports/2026-W38.json`，共 32 个文件
+- **变更类型**：清理
+- **变更描述**：全库安全脱敏，真实值统一替换为占位符——① D365 生产/UAT 环境 URL、CLIENT_ID、TENANT_ID、MCP 本地实例前缀；② 内网 Dify 主机 IP、飞书群/应用/用户 ID、企微机器人 ID、公司邮箱；③ 真实工单号（WO26082620285→WO00000000001、WO05122620026→WO24010100001）与 B2X Job 示例号；④ 周报中同事姓名（→同事A/B/C/D、责任人A）及内部运营数字（406个工单→N、73%→XX%）；⑤ monitored-chats.json 群条目→示例群A-E+占位 ID；⑥ feishu-bot-presentation.pptx 解包脱敏后重打包
+- **影响范围**：集成文档与脚本模板、演示页文案、周报 W38；全部为字符串级替换，代码/JSON 结构未变（4 个 JSON 文件已验证可解析），页面功能不受影响
+- **关联请求**："检查一下我的仓库中有没有任何涉及到公司机密信息或者个人敏感信息的东西……都清理，替换成占位符"
+- **Commit**：`b0db218` - 安全脱敏: 移除生产环境接入信息/内部ID/同事姓名/真实工单号，统一替换为占位符
+
 ## 2026-12-23
 
 ### 2026-12-23 13:25 (UTC+8)
