@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 ## 2026-12-24
 
+### 2026-12-24 18:50 (UTC+8)
+- **修改文件**：`docs/ai-collaboration-retrospective-2026.md`（新增）
+- **变更类型**：新增
+- **变更描述**：AI 协作全量复盘（2026-09~12，脱敏版）——121 个会话/1276 条用户消息全量抽取，六类错误模式（环境搞错≥10、视觉事故 8 项目、声称未完成≥7、事实幻觉≥13、权限滥用≥5、过度工具化）与 18 条规则教学溯源；第 0 根因=规则持久化机制缺失，对策=长期记忆+交付流水线。已按 12-23 全库脱敏标准处理：无公司系统名/地址/群 ID/人名/单号
+- **影响范围**：仅新增个人方法论文档，不影响任何现有页面与功能
+- **关联请求**："全部复盘 我说的不清楚吗""本次全量复盘报告要沉淀为文档吗"→推 GitHub
+- **Commit**：`016c926` - docs: 新增 AI 协作全量复盘（2026H2，脱敏版）
+
 ### 2026-12-24 11:35 (UTC+8)
 - **修改文件**：`index.html`、`README.md`、`Integration/`（README、d365-log-sync/ 8 个文件、docs/ 5 个文件、feishu-bot/ 3 个文件、wecom-bot/ 3 个文件、presentations/ 3 个文件）、`Tools/ai-test-tool/index.html`、`Tools/b2x-query/index.html`、`Tools/doubao-work-deck/index.html`、`weekly-reports/2026-W38-raw.md`、`weekly-reports/2026-W38.json`，共 32 个文件
 - **变更类型**：清理
