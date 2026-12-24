@@ -9,7 +9,7 @@ sys.stdout.reconfigure(encoding='utf-8')
 print('=== 步骤1: 查询 Service Store Name ===\n', flush=True)
 
 # D365 认证信息
-DATAVERSE_URL = "https://eusegwayspp.crm4.dynamics.com"
+DATAVERSE_URL = "https://<REPLACE_ME_PROD_HOST>.crm4.dynamics.com"
 CLIENT_ID = "<YOUR_CLIENT_ID>"
 CLIENT_SECRET = "<YOUR_CLIENT_SECRET>"
 TENANT_ID = "<YOUR_TENANT_ID>"

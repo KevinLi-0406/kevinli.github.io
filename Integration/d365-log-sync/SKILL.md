@@ -16,9 +16,9 @@ description: |
 
 ## 环境要求（最高优先级）
 
-**必须使用生产环境 Dataverse 工具**：`mcp__2de134c2-404e-465f-8170-8f6abb4ef943__execute_fetchxml`
+**必须使用生产环境 Dataverse 工具**：`mcp__<LOCAL_INSTANCE_ID_2>__execute_fetchxml`
 
-**绝对禁止使用**：`mcp__1ef94522-4afe-4997-9c03-3145aa460b10__execute_fetchxml`（这是 UAT 环境，数据为空）
+**绝对禁止使用**：`mcp__<LOCAL_INSTANCE_ID_1>__execute_fetchxml`（这是 UAT 环境，数据为空）
 
 验证方法：执行查询后，确认返回的数据包含真实业务数据（如 WO 开头的工单号），而非空结果或测试数据。
 
@@ -106,7 +106,7 @@ if r.returncode != 0: print('STDERR:', r.stderr)
 | 报错 | 迈创-BOM：`errorCodeDesc + "\n超BOM物料: " + otherDesc`；其他：仅 errorCodeDesc |
 | 日志ID | new_integrationlogid（唯一键，判重用） |
 | 异常场景 | 按 rules.py 规则判定（迈创-数据问题-BOM/主数据、B2X-接口问题-必填等） |
-| 责任人 | 迈创-BOM/主数据 → 贡梦夏 `ou_527f81f1af862f57e62694e229640812`；其他留空 |
+| 责任人 | 迈创-BOM/主数据 → 责任人A `<REPLACE_ME_OPEN_ID_A>`；其他留空 |
 | 已发送告警 | 新写入为 false |
 
 单批 ≤200 条，超了分批。写后按日志ID回读验证。
@@ -155,16 +155,16 @@ python scripts/card.py ../d365_fetchxml_YYYYMMDD_HHMM.meta.json --out ../
 输出：`card_0.json`、`card_1.json`…（自动拆卡：每张表格数≤5、体积≤25KB）
 
 发送卡片到 scm-spp 沟通群（直接发送）：
-- `chat_id`: `oc_f1890b5bed23c01839dfb517c63bec48`
+- `chat_id`: `<REPLACE_ME_SCM_SPP_CHAT_ID>`
 - `msg_type`: `interactive`
 - `content`: 从 `card_N.json` 读取
-- 卡片内已用 `<at id=ou_527f81f1af862f57e62694e229640812></at>` 艾特贡梦夏
+- 卡片内已用 `<at id=<REPLACE_ME_OPEN_ID_A>></at>` 艾特责任人A
 
 发送命令（使用 `lark-sppqabot` MCP）：
 ```
 mcp__bb1bd24d-983f-48b1-a11b-3a7d59421f2c__im_v1_message_create
 receive_id_type: chat_id
-receive_id: oc_f1890b5bed23c01839dfb517c63bec48
+receive_id: <REPLACE_ME_SCM_SPP_CHAT_ID>
 msg_type: interactive
 content: <card_N.json 的 JSON 字符串>
 ```
@@ -201,7 +201,7 @@ lark-cli base +record-batch-update \
 
 | 项 | 值 |
 |----|-----|
-| 生产环境 Dataverse 工具 | `mcp__2de134c2-404e-465f-8170-8f6abb4ef943__execute_fetchxml` |
+| 生产环境 Dataverse 工具 | `mcp__<LOCAL_INSTANCE_ID_2>__execute_fetchxml` |
 | Base token | `MeCQbGQ5paCJBdsfRFwcfneznFb` |
 | 日志表 | `tblTWNXVEKv0IScf` |
 | 迈创异常场景判定配置表 | `tblePVTwOyMzPNG8` |
@@ -210,9 +210,9 @@ lark-cli base +record-batch-update \
 | 告警卡片配置-迈创表 | `tblWugqhkySxdnlA` |
 | 告警卡片配置-非迈创表 | `tblcNZKfDloFgDPc` |
 | 告警规则配置表 | `tblRa4IDCJ6ylCOz` |
-| scm-spp 沟通群（直接发送） | `oc_f1890b5bed23c01839dfb517c63bec48` |
-| 贡梦夏 open_id | `ou_527f81f1af862f57e62694e229640812` |
-| D365 环境 | `https://eusegwayspp.crm4.dynamics.com` |
+| scm-spp 沟通群（直接发送） | `<REPLACE_ME_SCM_SPP_CHAT_ID>` |
+| 责任人A open_id | `<REPLACE_ME_OPEN_ID_A>` |
+| D365 环境 | `https://<REPLACE_ME_PROD_HOST>.crm4.dynamics.com` |
 | 脚本目录 | `C:\Users\yixing.li\Desktop\Work\Work\4-EU SDS\运维\integration Log\d365-sync-pack\` |
 | 归档目录 | `C:\Users\yixing.li\Desktop\Work\Work\4-EU SDS\运维\integration Log\` |
 
@@ -266,7 +266,7 @@ Card 2.0 中文版，支持配置化和聚合：
 - **卡片副标题模板**：支持 `{scenario}` 占位符，如 `{scenario}` → 「Maitrox-数据问题-BOM」
 - **卡片颜色**：red / orange / yellow / blue / green / grey 等
 - **是否艾特**：true/false
-- **艾特用户ID**：飞书 open_id（如 `ou_527f81f1af862f57e62694e229640812`）
+- **艾特用户ID**：飞书 open_id（如 `<REPLACE_ME_OPEN_ID_A>`）
 - **发送目标群聊**：group_chat 类型字段，选择飞书群
 - **最大展示条数**：单卡最多展示几条记录（默认 5）
 - **数据来源范围天数**：卡片中显示的数据来源时间范围（默认 7 天）

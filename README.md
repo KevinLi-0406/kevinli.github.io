@@ -88,7 +88,7 @@ QA 知识库每日自动化闭环：召回测试（答案段锚定判定）→ �
 
 | 组件 | 说明 |
 |------|------|
-| **Dify** | 内网部署（`http://10.232.5.5`），飞书/企微 Bot 共用，知识库 36+ 文档（SDS PRD / 集成文档 / 业务规则） |
+| **Dify** | 内网部署（`http://<REPLACE_ME_DIFY_HOST>`），飞书/企微 Bot 共用，知识库 36+ 文档（SDS PRD / 集成文档 / 业务规则） |
 | **D365 MCP** | Dataverse 运维助手（SPP），支持查询/修改/DDL/发布，环境：dataverse-prd + dataverse-uat2 |
 | **门户 Chatbot** | 个人门户首页通过 iframe 嵌入 Dify Chatbot，内网可直接对话 |
 

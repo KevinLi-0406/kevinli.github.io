@@ -2,32 +2,32 @@
   "description": "飞书消息监听配置 - 添加需要监听的群聊（只需填写群名，其他字段由系统自动补充）",
   "monitored_chats": [
     {
-      "chat_name": "雨夏机器人测试",
-      "chat_id": "oc_1ce3ee6e3e6b96bbd29f12d7e317c035",
+      "chat_name": "示例群A",
+      "chat_id": "oc_REPLACE_ME_01",
       "added_at": "2026-09-04T10:30:00+08:00",
       "enabled": true
     },
     {
-      "chat_name": "联合测试群",
-      "chat_id": "oc_5e91be6f7b5f74639481f4a46af5c616",
+      "chat_name": "示例群B",
+      "chat_id": "oc_REPLACE_ME_02",
       "added_at": "2026-09-04T10:50:00+08:00",
       "enabled": true
     },
     {
-      "chat_name": "江宇歌测试群",
-      "chat_id": "oc_210f2bdbf8560e0a2d77afdb4344bf72",
+      "chat_name": "示例群C",
+      "chat_id": "oc_REPLACE_ME_03",
       "added_at": "2026-09-04T14:30:00+08:00",
       "enabled": true
     },
     {
-      "chat_name": "大润测试群",
-      "chat_id": "oc_992cab7015b11b470c2ac6d2fdb3854f",
+      "chat_name": "示例群D",
+      "chat_id": "oc_REPLACE_ME_04",
       "added_at": "2026-09-04T18:45:00+08:00",
       "enabled": true
     },
     {
-      "chat_name": "内部测试群-李奕兴",
-      "chat_id": "oc_1db4209f398c2383b3eb87f63f1ae427",
+      "chat_name": "示例群E",
+      "chat_id": "oc_REPLACE_ME_05",
       "added_at": "2026-09-04T18:55:00+08:00",
       "enabled": true
     }

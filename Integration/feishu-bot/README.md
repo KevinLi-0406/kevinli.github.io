@@ -17,7 +17,7 @@
 
 ### 1. 飞书开放平台配置（必须先完成）
 
-登录 [飞书开放平台](https://open.feishu.cn/app/) → 找到应用 `cli_aa1d00640cf9dcd4`：
+登录 [飞书开放平台](https://open.feishu.cn/app/) → 找到应用 `<REPLACE_ME_FEISHU_APP_ID>`：
 
 1. **事件与回调** → **订阅方式** → 选择 **"使用长连接接收事件/回调"**
 2. **事件与回调** → **事件配置** → 添加事件：
@@ -42,7 +42,7 @@ cp .env.example .env
 | 变量 | 必填 | 说明 |
 |------|------|------|
 | `FEISHU_APP_SECRET` | ✅ | 飞书应用 App Secret |
-| `DIFY_API_URL` | ✅ | Dify Chat API 端点（默认 `http://10.232.5.5/v1`，代码会自动拼接 `/chat-messages`） |
+| `DIFY_API_URL` | ✅ | Dify Chat API 端点（默认 `http://<REPLACE_ME_DIFY_HOST>/v1`，代码会自动拼接 `/chat-messages`） |
 | `DIFY_API_KEY` | ✅ | Dify 应用 API Key（格式：`app-xxxxxxxxxxxxxxxx`） |
 | `IMAP_HOST` / `SMTP_HOST` | ⭕ | 邮件功能需要（网易企业邮箱：`imaphz.qiye.163.com` / `smtphz.qiye.163.com`） |
 | `EMAIL_USER` / `EMAIL_PASS` | ⭕ | 邮件账号/密码 |
@@ -128,7 +128,7 @@ pm2 startup
 ```
 
 **Q: Dify API 报错怎么办？**
-A: 检查 `DIFY_API_URL`（默认 `http://10.232.5.5/v1`）和 `DIFY_API_KEY` 是否正确。如未配置 `DIFY_API_KEY`，Bot 将使用固定提示回复，无法生成智能回答。
+A: 检查 `DIFY_API_URL`（默认 `http://<REPLACE_ME_DIFY_HOST>/v1`）和 `DIFY_API_KEY` 是否正确。如未配置 `DIFY_API_KEY`，Bot 将使用固定提示回复，无法生成智能回答。
 
 **Q: 多轮对话上下文丢失？**
 A: 30 分钟无活动会自动重置 conversation_id。如需延长，可修改代码中的 `CONVERSATION_TTL_MS` 常量。

@@ -76,4 +76,4 @@ d365-log-sync/
 ## 维护者
 
 Kevin Li (李奕兴)  
-yixing.li@ninebot.com
+<REPLACE_ME_COMPANY_EMAIL>

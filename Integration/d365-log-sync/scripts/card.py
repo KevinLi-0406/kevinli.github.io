@@ -8,7 +8,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import OWNER_GONG, BASE_URL, GROUP_CHAT, BASE_TOKEN, SITE_OPS_TABLE
 from config_loader import load_card_configs, get_card_config
 
-WO_URL_TPL = "https://eusegwayspp.crm4.dynamics.com/main.aspx?appid=296808a8-ebd5-f011-8543-000d3adcfa64&newWindow=true&pagetype=entityrecord&etn=new_workorder&id={woid}"
+WO_URL_TPL = "https://<REPLACE_ME_PROD_HOST>.crm4.dynamics.com/main.aspx?appid=296808a8-ebd5-f011-8543-000d3adcfa64&newWindow=true&pagetype=entityrecord&etn=new_workorder&id={woid}"
 
 
 def _red(text):
@@ -92,7 +92,7 @@ def build_panel(meta, card_config=None, site_ops_mapping=None):
             if user_ids:
                 at_text = " " + " ".join(["<at id={}></at>".format(uid) for uid in user_ids])
         elif OWNER_GONG:
-            # 兜底：艾特贡梦夏
+            # 兜底：艾特责任人A
             at_text = " <at id={}></at>".format(OWNER_GONG)
 
     # B2X单号 / 工单来源 条件显示

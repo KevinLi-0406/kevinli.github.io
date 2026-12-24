@@ -111,7 +111,7 @@ sessionKey = ${chatType}:${chatId}:${userId}
 | 入站端口 | 不需要 | 不需要 |
 | 监听事件 | `im.message.receive_v1` | `message.text` |
 | 回复方式 | `client.im.v1.message.reply`（引用回复）| `wsClient.replyStream`（流式回复）|
-| Dify 调用 | 共用 `http://10.232.5.5/v1/chat-messages` | 共用 |
+| Dify 调用 | 共用 `http://<REPLACE_ME_DIFY_HOST>/v1/chat-messages` | 共用 |
 | 多轮对话 | ✅（`senderOpenId:chatId → conversation_id`）| ✅（`chatType:chatId:userId → conversation_id`）|
 | 流式回复 |  | ✅（"思考中..." → 最终答案）|
 | 消息去重 | ✅（Set 缓存最近 1000 条）| ✅（Set 缓存最近 1000 条）|

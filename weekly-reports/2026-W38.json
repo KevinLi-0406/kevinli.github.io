@@ -79,7 +79,7 @@
           "tasks": [
             {
               "id": 101,
-              "task": "【MySAV】与Shan Qiu确认9/21切换方案：B2X先停→核对WIP物料差异→取消B2X WIP再同步到SPP",
+              "task": "【MySAV】与同事C确认9/21切换方案：B2X先停→核对WIP物料差异→取消B2X WIP再同步到SPP",
               "progress": "100%",
               "owner": "Kevin Li",
               "estimatedCompletion": "2026-09-20"
@@ -93,16 +93,16 @@
             },
             {
               "id": 103,
-              "task": "【MySAV】排查repair complete状态卡住根因（库存接口指向UAT而非UAT2），沈恒斌已修改406个工单",
+              "task": "【MySAV】排查repair complete状态卡住根因（库存接口指向UAT而非UAT2），同事A已修改N个工单",
               "progress": "90%",
-              "owner": "Kevin Li / 沈恒斌",
+              "owner": "Kevin Li / 同事A",
               "estimatedCompletion": "2026-09-21"
             },
             {
               "id": 104,
-              "task": "【MySAV】Dry Run数据质量监控：对接成功率73%，Clement决策按计划上线",
+              "task": "【MySAV】Dry Run数据质量监控：对接成功率XX%，Clement决策按计划上线",
               "progress": "100%",
-              "owner": "Kevin Li / Joanna Wu",
+              "owner": "Kevin Li / 同事B",
               "estimatedCompletion": "2026-09-20"
             },
             {
@@ -151,7 +151,7 @@
             },
             {
               "id": 1002,
-              "task": "【MySAV】Dry run数据对接成功率73%，低于B2X对接的95%目标",
+              "task": "【MySAV】Dry run数据对接成功率XX%，低于B2X对接的95%目标",
               "progress": "持续监控",
               "owner": "Kevin Li",
               "estimatedCompletion": "2026-09-30"
@@ -223,14 +223,14 @@
               "id": 402,
               "task": "非工单结算待确认B2X是否拆分",
               "progress": "30%",
-              "owner": "Joanna Wu",
+              "owner": "同事B",
               "estimatedCompletion": "待定"
             },
             {
               "id": 403,
-              "task": "历史数据处理方案待Joanna Wu决定",
+              "task": "历史数据处理方案待同事B决定",
               "progress": "待决策",
-              "owner": "Joanna Wu",
+              "owner": "同事B",
               "estimatedCompletion": "待定"
             }
           ],
@@ -373,7 +373,7 @@
   "otherNotes": [
     "与项目经理郑小欢确认风险已解决可关闭",
     "PMS系统周报数据丢失，等待通知后更新",
-    "提交SC69内存条采购审批，Eva(王远)已审批通过",
+    "提交SC69内存条采购审批，Eva(同事D)已审批通过",
     "本周到24号按欧洲时间工作，配合上线期间夜班安排"
   ]
 }

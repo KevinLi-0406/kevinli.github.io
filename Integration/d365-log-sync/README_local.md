@@ -12,7 +12,7 @@
 
 ## 二、目标
 
-工作日 10:00–18:00 每小时：把 D365 生产环境新增的集成报错日志写入飞书多维表格「D365接口日志管理系统」，并对「迈创-数据问题-BOM/主数据」记录向 scm-spp 沟通群发艾特贡梦夏的告警卡片。
+工作日 10:00–18:00 每小时：把 D365 生产环境新增的集成报错日志写入飞书多维表格「D365接口日志管理系统」，并对「迈创-数据问题-BOM/主数据」记录向 scm-spp 沟通群发艾特责任人A的告警卡片。
 
 ## 三、工作流（严格按此顺序执行）
 
@@ -47,11 +47,11 @@ lark-cli base +record-batch-create --base-token MeCQbGQ5paCJBdsfRFwcfneznFb --ta
 ### 第 6 步：发送告警卡片到群
 ```bash
 python scripts/card.py <meta.json> --out <目录> --now <本次运行> --next <下次运行> --range "<近7天时间段>"
-lark-cli im +messages-send --chat-id oc_f1890b5bed23c01839dfb517c63bec48 --msg-type interactive --content @card_N.json --as user
+lark-cli im +messages-send --chat-id <REPLACE_ME_SCM_SPP_CHAT_ID> --msg-type interactive --content @card_N.json --as user
 ```
 - card.py 自动拆卡（表格≤5、体积≤25KB），生成 card_0.json、card_1.json…
 - 卡片超 32KB 时改走 api POST（见 `card.md`）。
-- 卡片自动艾特贡梦夏。发送命令/结构详见 `card.md`。
+- 卡片自动艾特责任人A。发送命令/结构详见 `card.md`。
 
 ### 第 7 步：标记已发送
 把已发送记录的「已发送告警」(fld2bx9x7p) 更新为 `true`，避免下次重复。
@@ -62,9 +62,9 @@ lark-cli im +messages-send --chat-id oc_f1890b5bed23c01839dfb517c63bec48 --msg-t
 |---|---|
 | Base | MeCQbGQ5paCJBdsfRFwcfneznFb |
 | 日志表 | tblTWNXVEKv0IScf |
-| scm-spp 群 | oc_f1890b5bed23c01839dfb517c63bec48 |
-| 贡梦夏 | ou_527f81f1af862f57e62694e229640812 |
-| D365 环境 | https://eusegwayspp.crm4.dynamics.com |
+| scm-spp 群 | <REPLACE_ME_SCM_SPP_CHAT_ID> |
+| 责任人A | <REPLACE_ME_OPEN_ID_A> |
+| D365 环境 | https://<REPLACE_ME_PROD_HOST>.crm4.dynamics.com |
 
 ## 五、发送规则
 

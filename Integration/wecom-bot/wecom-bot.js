@@ -52,7 +52,7 @@ loadEnv();
 
 const BOT_ID = process.env.WECOM_BOT_ID || '';
 const BOT_SECRET = process.env.WECOM_BOT_SECRET || '';
-const DIFY_API_URL = process.env.DIFY_API_URL || 'http://10.232.5.5/v1';
+const DIFY_API_URL = process.env.DIFY_API_URL || 'http://<REPLACE_ME_DIFY_HOST>/v1';
 const DIFY_API_KEY = process.env.DIFY_API_KEY || '';
 
 // ────────────────────────────────────────────────────────────────

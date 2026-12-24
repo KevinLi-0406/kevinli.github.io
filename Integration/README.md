@@ -37,7 +37,7 @@ Integration/
 | Teams | 待开发 |  | ⏳ | ⏳ |  | ⏳ |  |
 | 邮箱 | 网易 SMTP / Bot IMAP | ✅ (IMAP) | ✅ (SMTP) | - | - | - | 飞书 Bot 已集成邮件收发 |
 | **D365 MCP** | **SPP 运维助手** | - | - | - | - | ✅ (1777 表) | Dataverse 运维（查询/修改/DDL/发布） |
-| **Dify** | **http://10.232.5.5** | - | - | - | - | - | **AI 引擎（飞书+企微 Bot 共用）** |
+| **Dify** | **http://<REPLACE_ME_DIFY_HOST>** | - | - | - | - | - | **AI 引擎（飞书+企微 Bot 共用）** |
 
 ## 快速链接
 

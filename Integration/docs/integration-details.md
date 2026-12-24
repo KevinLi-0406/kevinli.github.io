@@ -13,9 +13,9 @@
 | 项目 | 值 |
 |------|-----|
 | CLI 版本 | 1.0.92 |
-| 应用 ID | cli_aa1d00640cf9dcd4 |
+| 应用 ID | <REPLACE_ME_FEISHU_APP_ID> |
 | 机器人名称 | 李奕兴的智能助手 |
-| 测试群 ID | oc_a3154db1370d2421d74690a0dac270ed |
+| 测试群 ID | <REPLACE_ME_CHAT_ID> |
 
 ### 企业微信配置
 
@@ -24,7 +24,7 @@
 | CLI 版本 | 1.2.0 |
 | 安装方式 | `bun x @wecom/cli` |
 | 机器人名称 | 李奕兴的机器人 |
-| 机器人 ID | aibiW0wBHmD2iCO1VmDQXF1wSDdg3kMKzn1 |
+| 机器人 ID | <REPLACE_ME_WECOM_BOT_ID> |
 | 用户 ID | wofFQbCAAA3-jKiVTXDlUnhCq8DqLxRA |
 | 测试群 ID | wrfFQbCAAAA9OfAN75TfoobnpfVzsVJw |
 
@@ -32,7 +32,7 @@
 
 | 项目 | 值 |
 |------|-----|
-| API 端点 | `http://10.232.5.5/v1/chat-messages`（实际 URL 拼接 `/chat-messages`） |
+| API 端点 | `http://<REPLACE_ME_DIFY_HOST>/v1/chat-messages`（实际 URL 拼接 `/chat-messages`） |
 | 环境变量 | `DIFY_API_URL`、`DIFY_API_KEY` |
 | API Key 格式 | `app-xxxxxxxxxxxxxxxx`（在 Dify 应用 → 访问 API → API 密钥页获取） |
 | 应用部署方式 | 内网自建（九号公司内网） |
@@ -40,7 +40,7 @@
 | 模型 | Dify 应用默认模型（未在文档中显式指定） |
 | 多轮对话 | **企微端**：按 `chatType:chatId:userId` 维护 conversation_id，30 分钟无活动自动重置<br>**飞书端**：按 `senderOpenId:chatId` 维护 conversation_id，30 分钟无活动自动重置 |
 | 使用方 | feishu-bot（Blocking 模式）、wecom-bot（Streaming 模式） |
-| Chatbot 嵌入 | 门户首页 `index.html` 通过 iframe 嵌入 Dify Chatbot（`http://10.232.5.5/chatbot/p5ugRUuzsibsNbJn`） |
+| Chatbot 嵌入 | 门户首页 `index.html` 通过 iframe 嵌入 Dify Chatbot（`http://<REPLACE_ME_DIFY_HOST>/chatbot/p5ugRUuzsibsNbJn`） |
 
 > 🔑 完整环境变量模板见 [feishu-bot/.env.example](feishu-bot/.env.example) 与 [wecom-bot/.env.example](wecom-bot/.env.example)。
 > ⚠️ `DIFY_API_KEY` 已脱敏，使用前需在本地替换 `<REPLACE_ME>` 或 `your_dify_api_key_here` 为真实值。真实 Key 不得提交到公开仓库。
@@ -49,8 +49,8 @@
 
 | 环境 | 标识 | Dataverse URL | 风险等级 | 用途 |
 |------|------|--------------|---------|------|
-| 生产环境 | dataverse-prd | `https://eusegwayspp.crm4.dynamics.com` | 🔴 高风险 | 承载正式业务数据（EU SPP 项目） |
-| 测试环境 | dataverse-uat2 | `https://eubvuat2.crm4.dynamics.com` | 🟢 低风险 | 验证和调试 |
+| 生产环境 | dataverse-prd | `https://<REPLACE_ME_PROD_HOST>.crm4.dynamics.com` | 🔴 高风险 | 承载正式业务数据（EU SPP 项目） |
+| 测试环境 | dataverse-uat2 | `https://<REPLACE_ME_UAT2_HOST>.crm4.dynamics.com` | 🟢 低风险 | 验证和调试 |
 
 > 🔑 **完整 MCP JSON 配置**（含 CLIENT_ID / TENANT_ID）：[d365-mcp-config.json](d365-mcp-config.json)
 >
@@ -62,7 +62,7 @@
 |------|-----|
 | SMTP 服务器 | smtphz.qiye.163.com |
 | SMTP 端口 | 994 (SSL) |
-| 发件人邮箱 | yixing.li@ninebot.com |
+| 发件人邮箱 | <REPLACE_ME_COMPANY_EMAIL> |
 
 ---
 
@@ -111,8 +111,8 @@
 
 | Skill | 功能 | 绑定环境 |
 |-------|------|--------|
-| sppprd | SPP 生产环境运维助手 | dataverse-prd (`mcp__2de134c2-404e-465f-8170-8f6abb4ef943__*`) |
-| sppuat2 | SPP 测试环境运维助手 | dataverse-uat2 (`mcp__1ef94522-4afe-4997-9c03-3145aa460b10__*`) |
+| sppprd | SPP 生产环境运维助手 | dataverse-prd (`mcp__<LOCAL_INSTANCE_ID_2>__*`) |
+| sppuat2 | SPP 测试环境运维助手 | dataverse-uat2 (`mcp__<LOCAL_INSTANCE_ID_1>__*`) |
 | lark-mail | 飞书邮箱管理 | - |
 
 > **注意**：原 `spp` skill 已拆分为 `sppprd` 和 `sppuat2` 两个独立 skill，用户无需在每次会话中选择环境。
@@ -173,7 +173,7 @@
 | 知识库 | ① 仓库 Markdown 文档（README.md / unified-platform.md / integration-details.md / requirements.md）<br>② 业务 PDF/Office 文档（在 Dify 后台上传，当前 36+ 个文档） |
 | 用户标识 | 飞书端传 `senderOpenId:chatId`；企微端传 `chatType:chatId:userId`（Dify 通过 user 字段区分不同聊天场景） |
 | 会话标识 | conversation_id 由 Dify 返回，两端各自维护（不跨平台，不跨聊天场景） |
-| Chatbot 嵌入 | 门户首页通过 iframe 嵌入（`http://10.232.5.5/chatbot/p5ugRUuzsibsNbJn`），仅限内网访问 |
+| Chatbot 嵌入 | 门户首页通过 iframe 嵌入（`http://<REPLACE_ME_DIFY_HOST>/chatbot/p5ugRUuzsibsNbJn`），仅限内网访问 |
 
 #### 已知问题与修复记录
 
@@ -186,7 +186,7 @@
 | 维度 | Cherry Studio AI | Dify |
 |------|------------------|------|
 | 角色 | 本地操作中枢（Kevin 本人使用） | 云端 AI 引擎（Bot 调用） |
-| 部署 | 本地客户端 + MCP 集成 | 九号内网 http://10.232.5.5 |
+| 部署 | 本地客户端 + MCP 集成 | 九号内网 http://<REPLACE_ME_DIFY_HOST> |
 | 使用者 | Kevin（本人） | 飞书 / 企微群里的提问用户 |
 | 集成工具 | sppprd / sppuat2 / lark-mail 等 skill | Dify Chat API（/v1/chat-messages） |
 | 数据来源 | 本地 Markdown + Dataverse MCP | Dify 后台知识库 |
@@ -249,7 +249,7 @@
 ### 第六阶段：Bug 修复与优化（2026-09-09）✅
 
 - [x] **会话隔离修复**：wecom-bot session key 从 `userId` 改为 `chatType:chatId:userId`，修复群聊/私聊串聊 bug
-- [x] **门户集成**：`index.html` 嵌入 Dify Chatbot iframe（`http://10.232.5.5/chatbot/p5ugRUuzsibsNbJn`）
+- [x] **门户集成**：`index.html` 嵌入 Dify Chatbot iframe（`http://<REPLACE_ME_DIFY_HOST>/chatbot/p5ugRUuzsibsNbJn`）
 - [x] **文档同步**：wecom-bot/README.md、Integration/README.md、integration-details.md 全部更新
 - [ ] **知识库补全**：补充 B2X 集成等缺失文档到 Dify 知识库
 - [ ] **检索优化**：调高 Dify 相似度阈值到 0.6~0.7，优化 System Prompt
@@ -296,7 +296,7 @@
 
 **门户首页嵌入 Dify Chatbot（commit `2c3c321`）：**
 - `index.html` 新增 `#knowledge` section
-- iframe 嵌入 `http://10.232.5.5/chatbot/p5ugRUuzsibsNbJn`
+- iframe 嵌入 `http://<REPLACE_ME_DIFY_HOST>/chatbot/p5ugRUuzsibsNbJn`
 - 导航栏新增「知识库」链接
 - 卡片式包裹，700px 高度
 
@@ -327,14 +327,14 @@
 **SPP Skill 拆分：**
 - 原 `spp` skill 拆分为 `sppprd`（生产环境）和 `sppuat2`（测试环境）
 - 明确 MCP 工具前缀绑定：
-  - `mcp__1ef94522-4afe-4997-9c03-3145aa460b10__*` → dataverse-uat2
-  - `mcp__2de134c2-404e-465f-8170-8f6abb4ef943__*` → dataverse-prd
+  - `mcp__<LOCAL_INSTANCE_ID_1>__*` → dataverse-uat2
+  - `mcp__<LOCAL_INSTANCE_ID_2>__*` → dataverse-prd
 
 **Mysav 集成日志自动化：**
 - 10:00 创建数据导出定时任务（FetchXML → Excel）
 - 12:00 创建邮件发送定时任务（SMTP 带附件）
 - 收件人：paul.gimay@mysav.eu, somsanouk.hoang@mysav.eu
-- 抄送：yixing.li@ninebot.com
+- 抄送：<REPLACE_ME_COMPANY_EMAIL>
 - 附件：Mysav Error Integration Logs YYYYMMDD.xlsx
 
 **SMTP 邮件配置：**
@@ -375,8 +375,8 @@
 ### 2026-09-02（星期三）
 
 **飞书集成：**
-- 18:00 安装 lark-cli v1.0.92，配置应用 cli_aa1d00640cf9dcd4
-- 18:25 创建测试群组 oc_a3154db1370d2421d74690a0dac270ed
+- 18:00 安装 lark-cli v1.0.92，配置应用 <REPLACE_ME_FEISHU_APP_ID>
+- 18:25 创建测试群组 <REPLACE_ME_CHAT_ID>
 - 18:30 消息收发测试通过
 - 18:40 权限申请提交，部分待审批
 
@@ -415,8 +415,8 @@ SPP 运维助手通过 5 条铁律规范操作流程：
 
 | 环境 | Skill | MCP 工具前缀 |
 |------|-------|-------------|
-| dataverse-prd | sppprd | `mcp__2de134c2-404e-465f-8170-8f6abb4ef943__*` |
-| dataverse-uat2 | sppuat2 | `mcp__1ef94522-4afe-4997-9c03-3145aa460b10__*` |
+| dataverse-prd | sppprd | `mcp__<LOCAL_INSTANCE_ID_2>__*` |
+| dataverse-uat2 | sppuat2 | `mcp__<LOCAL_INSTANCE_ID_1>__*` |
 
 ### 6.3 与统一信息平台的关系
 
@@ -457,11 +457,11 @@ D365 MCP 主要负责 EU SPP 项目的 Dataverse 数据运维，包括表结构�
 | 字段 | 内容 |
 |------|------|
 | 收件人 | paul.gimay@mysav.eu, somsanouk.hoang@mysav.eu |
-| 抄送 | yixing.li@ninebot.com |
+| 抄送 | <REPLACE_ME_COMPANY_EMAIL> |
 | 主题 | Mysav Error Integration Logs - YYYY-MM-DD |
 | 附件 | Mysav Error Integration Logs YYYYMMDD.xlsx |
 | SMTP 服务器 | smtphz.qiye.163.com:994 (SSL) |
-| 发件人 | yixing.li@ninebot.com |
+| 发件人 | <REPLACE_ME_COMPANY_EMAIL> |
 
 ### 7.4 FetchXML 查询示例
 

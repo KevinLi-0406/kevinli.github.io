@@ -145,7 +145,7 @@
 
 | 项 | 状态 | 说明 |
 |-----|------|------|
-| Dify Chat API 访问 | ✅ | 九号内网 http://10.232.5.5/v1 |
+| Dify Chat API 访问 | ✅ | 九号内网 http://<REPLACE_ME_DIFY_HOST>/v1 |
 | API Key 生成 | ✅ | Dify 应用 → 访问 API → API 密钥 |
 | 知识库上传 | ✅ | Markdown + PDF/Office 已上传 |
 

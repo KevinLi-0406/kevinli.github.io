@@ -7,7 +7,7 @@
 仅当有**待发送记录**时才生成并发送卡片。待发送记录 = 异常场景为「迈创-数据问题-BOM」或「迈创-数据问题-主数据」、且「已发送告警」字段未勾选的记录。
 
 - 待发送数为 0 → **不生成、不发送，静默结束**。
-- 每张卡片都会**艾特贡梦夏**（open_id=`ou_527f81f1af862f57e62694e229640812`）。
+- 每张卡片都会**艾特责任人A**（open_id=`<REPLACE_ME_OPEN_ID_A>`）。
 
 ## 二、卡片整体结构（Card 2.0 中文版）
 
@@ -27,7 +27,7 @@
 
 **body 元素顺序**
 1. 运行元信息 div.fields
-2. 汇总 markdown（顶部艾特贡梦夏）
+2. 汇总 markdown（顶部艾特责任人A）
 3. 每条工单一个 collapsible_panel（默认折叠）
 4. 底部多维表格链接 markdown
 
@@ -58,7 +58,7 @@
 **header（折叠时显示）**
 - `expanded: false`（默认折叠）
 - 内容：红色 `▸` + 工单号 + 异常场景 + 灰色「点击展开」
-- 示例：`<font color=red>▸</font> **WO26082620285** · 迈创-数据问题-BOM <font color=grey>点击展开</font>`
+- 示例：`<font color=red>▸</font> **WO00000000001** · 迈创-数据问题-BOM <font color=grey>点击展开</font>`
 
 **展开后 elements（按顺序）**
 
@@ -70,7 +70,7 @@
 | 第 2 行 | 异常场景（**红色**） | 创建时间（**原始 UTC 值 + (UTC+0) 注明**，格式 `yyyy-MM-dd HH:mm:ss`） |
 | 第 3 行 | 类型（service_order.status，如 UserConfirm） | 整车物料号（goodsId，来自 Request JSON 的 service_order.items.goodsId） |
 
-   - 工单号链接：`https://eusegwayspp.crm4.dynamics.com/main.aspx?appid=296808a8-ebd5-f011-8543-000d3adcfa64&newWindow=true&pagetype=entityrecord&etn=new_workorder&id={woid}`
+   - 工单号链接：`https://<REPLACE_ME_PROD_HOST>.crm4.dynamics.com/main.aspx?appid=296808a8-ebd5-f011-8543-000d3adcfa64&newWindow=true&pagetype=entityrecord&etn=new_workorder&id={woid}`
    - 异常场景统一用 `<font color=red>{异常场景}</font>` 标红
    - 创建时间必须写**D365 原始 UTC 值**，并标注 `(UTC+0)`，**不转北京时间**
 
@@ -101,7 +101,7 @@
 ## 七、多卡拆分
 
 单卡元素/体积超限时（**表格数 > 5** 或 **体积 > 25KB**），将记录拆成多张卡片逐张发送：
-- 每张卡片都独立包含：运行元信息 + 汇总 markdown（**每张都在顶部艾特贡梦夏**）+ 若干工单 panel + footer
+- 每张卡片都独立包含：运行元信息 + 汇总 markdown（**每张都在顶部艾特责任人A**）+ 若干工单 panel + footer
 - 每张卡片 panel 数控制在表格数 ≤ 5、体积 ≤ 25KB
 
 ## 八、禁止事项

@@ -68,12 +68,12 @@ CFG_FIELD_ABNORMAL = "异常场景"                 # select
 CFG_FIELD_NOTE = "备注"                          # text
 
 # ---- D365 链接模板 ----
-LOG_URL_TPL = "https://eusegwayspp.crm4.dynamics.com/main.aspx?appid=296808a8-ebd5-f011-8543-000d3adcfa64&pagetype=entityrecord&etn=new_integrationlog&id={logid}"
-WO_URL_TPL = "https://eusegwayspp.crm4.dynamics.com/main.aspx?appid=296808a8-ebd5-f011-8543-000d3adcfa64&newWindow=true&pagetype=entityrecord&etn=new_workorder&id={woid}"
+LOG_URL_TPL = "https://<REPLACE_ME_PROD_HOST>.crm4.dynamics.com/main.aspx?appid=296808a8-ebd5-f011-8543-000d3adcfa64&pagetype=entityrecord&etn=new_integrationlog&id={logid}"
+WO_URL_TPL = "https://<REPLACE_ME_PROD_HOST>.crm4.dynamics.com/main.aspx?appid=296808a8-ebd5-f011-8543-000d3adcfa64&newWindow=true&pagetype=entityrecord&etn=new_workorder&id={woid}"
 
 # ---- 告警相关 ----
-GROUP_CHAT = "oc_f1890b5bed23c01839dfb517c63bec48"          # scm-spp 沟通群
-OWNER_GONG = "ou_527f81f1af862f57e62694e229640812"          # 贡梦夏
+GROUP_CHAT = "<REPLACE_ME_SCM_SPP_CHAT_ID>"          # scm-spp 沟通群
+OWNER_GONG = "<REPLACE_ME_OPEN_ID_A>"          # 责任人A
 BASE_URL = "https://segway-ninebot.feishu.cn/base/MeCQbGQ5paCJBdsfRFwcfneznFb"
 
 # ---- 异常场景可选值（英文前缀）----

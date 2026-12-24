@@ -55,7 +55,7 @@
 ### 数据迁移
 - 从 D365 workorder 实体更新 615 条记录的 Service Store Name
 - 为所有 666 条记录分配责任人（100% 覆盖）
-- 责任人分布：廖利丽 (260)、李奕兴 (98)、庞舒尹 (87)、贡梦夏 (76)、其他
+- 责任人分布：廖利丽 (260)、李奕兴 (98)、庞舒尹 (87)、责任人A (76)、其他
 
 ### 技术细节
 - 修改 `sync.py`，添加 `fetch_site_ops_mapping()` 函数
@@ -112,7 +112,7 @@
 ### 配置
 - **日志表**：`tblTWNXVEKv0IScf`（D365 集成日志）
 - **配置表**：`tblIqZ9T8Ekj9h8y`（异常场景规则）
-- **告警群**：`oc_f1890b5bed23c01839dfb517c63bec48`（scm-spp 群组）
+- **告警群**：`<REPLACE_ME_SCM_SPP_CHAT_ID>`（scm-spp 群组）
 
 ### 脚本
 - `sync.py`：核心同步逻辑，包含去重和场景检测
@@ -150,7 +150,7 @@
 
 ## 贡献
 
-仅供 SPP 团队内部使用。如有疑问请联系 Kevin Li (yixing.li@ninebot.com)。
+仅供 SPP 团队内部使用。如有疑问请联系 Kevin Li (<REPLACE_ME_COMPANY_EMAIL>)。
 
 ## 许可证
 

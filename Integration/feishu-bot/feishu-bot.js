@@ -67,13 +67,13 @@ function loadEnv() {
 }
 loadEnv();
 
-const APP_ID = process.env.FEISHU_APP_ID || 'cli_aa1d00640cf9dcd4';
+const APP_ID = process.env.FEISHU_APP_ID || '<REPLACE_ME_FEISHU_APP_ID>';
 const APP_SECRET = process.env.FEISHU_APP_SECRET || '';
 const REPO_PATH = process.env.REPO_PATH || path.resolve(__dirname, '../../');
 const CONFIG_PATH = path.join(REPO_PATH, 'Integration', 'monitored-chats.json');
 
 // Dify Chat API 配置
-const DIFY_API_URL = process.env.DIFY_API_URL || 'http://10.232.5.5/v1';
+const DIFY_API_URL = process.env.DIFY_API_URL || 'http://<REPLACE_ME_DIFY_HOST>/v1';
 const DIFY_API_KEY = process.env.DIFY_API_KEY || '';
 
 // 邮件配置（IMAP/SMTP）
